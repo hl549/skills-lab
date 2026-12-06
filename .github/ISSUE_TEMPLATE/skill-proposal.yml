@@ -1,0 +1,67 @@
+name: "技能提案 Skill proposal"
+description: "提交新技能、修改建议或踩坑补充（维护者审核后合入库并更新分享页）"
+title: "[skill] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢提交！请按下面的表单填写，维护者会审核、验证触发词后合入技能库。
+
+        ⚠️ 本仓库公开，**不要提交敏感信息**（供应商报价、账号、未发表数据）。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 新增技能
+        - 修改 / 纠错现有技能
+        - 其他建议
+    validations:
+      required: true
+  - type: input
+    id: skill_name
+    attributes:
+      label: 技能名称（英文小写 + 连字符；修改类填现有技能名）
+      placeholder: "例如: piv-calibration-helper"
+  - type: dropdown
+    id: domain
+    attributes:
+      label: 主域（新技能必填）
+      description: "lit 文献 / sim 模拟 / fig 图表数据 / write 写作 / procure 采购 / deliver 交付 / platform 平台 / games 侧项目 / generic 通用"
+      options:
+        - lit
+        - sim
+        - fig
+        - write
+        - procure
+        - deliver
+        - platform
+        - games
+        - generic
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: trigger
+    attributes:
+      label: 一句话触发描述（Use when ...）
+      description: 什么场景下应该调用这个技能？尽量具体，避免与现有技能触发词冲突。
+      placeholder: "Use when ..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 详细规程（步骤 / 常见坑 / 验证方法）
+      placeholder: |
+        步骤:
+        1. ...
+        2. ...
+
+        坑:
+        - ...
+
+        验证:
+        - ...
+    validations:
+      required: true

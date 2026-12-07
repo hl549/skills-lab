@@ -106,22 +106,31 @@ first run's fake 24/35. Reports land in
 
 ## Share site
 
-Public mirror + share page: repo `hl549/skills-lab` (GitHub Pages
+Public share page: repo `hl549/skills-lab` (GitHub Pages
 https://hl549.github.io/skills-lab/). `scripts/build_share_page.py` generates
-a single-file HTML from DOMAIN.md + all `**/SKILL.md` (recursive glob — must
+a single-file HTML from DOMAIN.md + `**/SKILL.md` (recursive glob — must
 catch nested categories like mlops/evaluation/*, single-skill categories like
-image-processing/SKILL.md) + latest bench report. v2 features: clickable cards
-open a modal with the fully rendered SKILL.md (mini markdown renderer: fences,
+image-processing/SKILL.md) + latest bench report. Clickable cards open a
+modal with the fully rendered SKILL.md (mini markdown renderer: fences,
 headings, lists w/ `<li value>`, tables, inline), per-skill dependency tags
 (regex rules over name+description+body), ≤200-word card descriptions (full
 description in modal), 使用指南 tab (about / how to use / how to submit / LLM
-compat / rules). Repo mirrors the whole library under `skills/` (exclude
-.curator_backups, __pycache__, *.pyc) so each modal links to the raw GitHub
-file; Pages itself may 404 .md paths — blob links are what matter.
+compat / rules). Pages itself may 404 .md paths — blob links are what matter.
+
+**Curated subset (v3, 2026-12-07)**: the site shows only the 20 non-generic
+custom skills listed in `scripts/share_select.json` (user wants ≤20, minus
+agent-bundled). Classification source of truth: `.bundled_manifest` in the
+skills root (`name:hash` per bundled skill; 70 of 103 are bundled) —
+everything else is custom/lab-made. Curation criteria: DOMAIN.md non-generic
+domain + custom + useful/fun for classmates. Curation ≠ deletion: the full
+library stays local; the repo mirror (`skills/`) contains only the selected
+dirs (publish.sh copies per-skill, preserving category/name layout). Swap
+members by editing share_select.json + republishing; the bench tab keeps the
+full-library 54-case scope with an explicit note.
 
 - Publish (one command): `bash ~/skills_site/publish.sh` — rebuild page →
-  rsync mirror → commit → push; Pages live in ~1–2 min (poll for the new
-  tagline string, not just HTTP 200).
+  rebuild curated mirror → commit → push; Pages live in ~1–2 min (poll for
+  the new tagline string, not just HTTP 200).
 - Contribution channel: Issues「技能提案」structured form
   (`.github/ISSUE_TEMPLATE/skill-proposal.yml`, blank issues disabled);
   merge after review + trigger verification, rerun the routing bench, republish.

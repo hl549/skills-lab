@@ -1,7 +1,7 @@
 # In-Action pipeline slide + grounding real examples + logic audit (agent_intro, 2026-10)
 
 Three things learned building the "how an agent works" deck (agent_intro_v3,
-`/home/haihanli/ai_talk/`).
+`~/ai_talk/`).
 
 ## 1. The "In Action — how a real pipeline works" slide
 

@@ -34,7 +34,7 @@ curl pipelines get blocked — see §3.)
   optical confusions (M/Q, S/5, hyphens, suffixes like -UV/-C) void the whole
   quote. A second `vision_analyze` pass char-by-char on the confusable models
   is worth it.
-- Draft goes to `/home/haihanli/docs/*.txt` and is attached via `MEDIA:` with
+- Draft goes to `~/docs/*.txt` and is attached via `MEDIA:` with
   a short inline summary (WeChat truncates long text).
 
 ## 3. Terminal hard-line block on long inline pipelines (general tooling pitfall)

@@ -1,7 +1,7 @@
 """Matplotlib science-figure scaffold.
 
 Copy to ./figures/<name>.py, edit geometry/labels, run with:
-    /home/haihanli/.venvs/plots/bin/python <this-file>
+    ~/.venvs/plots/bin/python <this-file>
 
 Conventions that prevent the common layout bugs (see SKILL.md Pitfalls):
   * Every device = a box drawn in data coordinates; labels sit INSIDE it or in a free corridor.

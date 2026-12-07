@@ -14,7 +14,7 @@ Unverified (2026-10-28): inherited project observations, not current host/run st
 - I have **no passwordless sudo** (`sudo -n true` → "interactive authentication is required"; device is `root:disk 660`, user not in `disk`). `udisksctl mount -b /dev/nvme0n1p4` needs polkit auth (headless → no); `ntfs-3g` needs device access (root) → no.
 - **Fix (the USER must run):** `sudo mount -t ntfs-3g /dev/nvme0n1p4 /mnt/shareddata`
 - Re-confirm: `ls /mnt/shareddata/softwares/MATLAB/R2026a/bin/matlab`. Re-locate if the path changed: `ls ~/matlab_crash_dump.* ~/.matlab/`; `grep -a "MATLAB Root" ~/matlab_crash_dump.*`; `grep -rn "matlabBin\|softwares/MATLAB" */server/ ~/.config/systemd/user/`.
-- Launch units: `~/.config/systemd/user/plume20x-{gc,w10}.service`, `WorkingDirectory=/home/haihanli/plume-video-work`, `MATLAB_PREFDIR=.../plume-video-work/.runtime`, `ExecStart=/mnt/shareddata/.../matlab -nodisplay -singleCompThread -batch "addpath('server'); matrix_pool()"`, `Restart=on-failure`, logs → `~/plume-video-work/pool20x_{gc,w10}.log`.
+- Launch units: `~/.config/systemd/user/plume20x-{gc,w10}.service`, `WorkingDirectory=~/plume-video-work`, `MATLAB_PREFDIR=.../plume-video-work/.runtime`, `ExecStart=/mnt/shareddata/.../matlab -nodisplay -singleCompThread -batch "addpath('server'); matrix_pool()"`, `Restart=on-failure`, logs → `~/plume-video-work/pool20x_{gc,w10}.log`.
 - Historical pool wall-clock evidence: `~/plume-video-work/pool20x_w10.log` ends `POOL ALL DONE at 1469.8 min (OK=10 FAILED=10)` (W10 fine-grid pool, 20 parallel).
 
 ## 20× W1-column baseline (read from result.mat via h5py)

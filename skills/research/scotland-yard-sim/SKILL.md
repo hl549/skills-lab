@@ -27,7 +27,7 @@ Unless a dated check is stated, service/CLI examples below are **unverified (202
 - 用户提到 sherlock_game / Scotland Yard / 福尔摩斯桌游仿真 / 那份 Monte Carlo 演示文稿。
 - 要求"实现改进 X"、"跑新参数对比"、"更新 PDF 报告"时，先读本 skill 再动手。
 
-## Layout（/home/haihanli/sherlock_game/）
+## Layout（~/sherlock_game/）
 - `scotland_yard_fixed.py`（~1152行，唯一主程序）：技能类(L131-) → GameState+belief更新(L240-) → CollaborativeDetectiveStrategy(L347-407) → MoriartyLookahead beam search(L410-537) → moriarty_turn(L568-) → run_single_game/monte_carlo_experiment/CLI。
 - `data/base_map.json`：真实棋盘，**199节点/436边/直径7**；12个安全屋 [15,34,58,67,105,111,122,140,142,185,191,199]。缺文件才退回内置 TOY_GRAPH（20节点）。
 - `run_parameters.txt`：持久化参数，CLI 默认值从它读；**save_parameters=true 时每次运行会覆写该文件**。

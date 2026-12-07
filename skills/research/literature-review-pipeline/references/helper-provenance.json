@@ -1,55 +1,55 @@
 [
   {
-    "source": "/home/haihanli/.hermes/paper-digest/fetch_papers.py",
+    "source": "~/.hermes/paper-digest/fetch_papers.py",
     "sha256": "51da4edf75e7b93c8b8b109dfc0e25988fd04026826a41e129dfed400e3c44f2",
     "bundled": "scripts/fetch_papers.py",
     "status": "copied then adapted; upstream original unchanged",
     "bundled_sha256": "0cd524b292a6e33cdb0a2a3e5df19c7be724b2195b6dc6b9f0ff4c74ee0164af"
   },
   {
-    "source": "/home/haihanli/.hermes/paper-digest/cite_graph.py",
+    "source": "~/.hermes/paper-digest/cite_graph.py",
     "sha256": "2eebef1ebd548b2824ce58d6dd335cc59dc7ea1f9338ba8680d1ca389f736816",
     "bundled": "scripts/cite_graph.py",
     "status": "copied then adapted; upstream original unchanged",
     "bundled_sha256": "f1fa24f3c4f9e73c1bb382daf04490eab28880545e9c549cb0c83384c457b311"
   },
   {
-    "source": "/home/haihanli/.hermes/paper-digest/merge_candidates.py",
+    "source": "~/.hermes/paper-digest/merge_candidates.py",
     "sha256": "ca79198b1c3f030a308aa67c471b7584cd077bed7cf4d7a8bea1cfa3d65bc4e0",
     "bundled": "scripts/merge_candidates.py",
     "status": "copied then adapted; upstream original unchanged",
     "bundled_sha256": "b80790fc11097b6b44e20965444e5772e82cb159cf933d9f08b020243e144cf4"
   },
   {
-    "source": "/home/haihanli/.hermes/paper-digest/filter_papers.py",
+    "source": "~/.hermes/paper-digest/filter_papers.py",
     "sha256": "dcba50cd37d9e5b1bebd98d74f77cf4c80ead62f06ed7dea0b32eba604d50e1c",
     "bundled": "scripts/filter_papers.py",
     "status": "copied then adapted; upstream original unchanged",
     "bundled_sha256": "d6e63b0630e0bcbce36f2173cdc4e3dd0b8e285e4970aa93362a7468efbe2fd6"
   },
   {
-    "source": "/home/haihanli/.hermes/paper-digest/make_digest.py",
+    "source": "~/.hermes/paper-digest/make_digest.py",
     "sha256": "6beb95c36799bdac06b4157d446af7518462c659a12d2fac7601f20af0fd7dc7",
     "bundled": "scripts/make_digest.py",
     "status": "copied then adapted; upstream original unchanged",
     "bundled_sha256": "966a7c1855d9809603200cb96b79ac837a3adfecd77fdb361689e3e32f1deb24"
   },
   {
-    "source": "/home/haihanli/.hermes/paper-digest/papers_to_excel.py",
+    "source": "~/.hermes/paper-digest/papers_to_excel.py",
     "sha256": "2df6672ec09fafa1f5e3296fc9c868d9828fccecd39c666ca4093c515d93ca99",
     "bundled": "scripts/papers_to_excel.py",
     "status": "copied then adapted; upstream original unchanged",
     "bundled_sha256": "75e8d03d8735f80b7c0aadbf226450a68a2a287f7decdab391f0f6ca9ca19572"
   },
   {
-    "source": "/home/haihanli/.hermes/paper-digest/extract_fields.py",
+    "source": "~/.hermes/paper-digest/extract_fields.py",
     "sha256": "0b64b59e87177b2b6271260bb6b117fe47da1051bb6e217685b48a88dc2b173d",
     "bundled": "scripts/extract_fields.py",
     "status": "copied then adapted; upstream original unchanged",
     "bundled_sha256": "5e49146a90e401bcd0b3629c103f7a582831eba447bcff34718dd7cfbbbe663f"
   },
   {
-    "source": "/home/haihanli/.hermes/paper-digest/resolve_issns.py",
+    "source": "~/.hermes/paper-digest/resolve_issns.py",
     "sha256": "b43c0f0a1f819810ad0edb2511bc2274d31ed8b1a24818238f37658406e9a8b8",
     "bundled": "scripts/resolve_issns.py",
     "status": "copied then adapted; upstream original unchanged",

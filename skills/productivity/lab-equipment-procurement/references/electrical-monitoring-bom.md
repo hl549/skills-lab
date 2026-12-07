@@ -45,4 +45,4 @@ heat-shrink spool, dielectric grease. Tag each line **[B#]** and mirror those ta
   rationale section (show the arithmetic: shunt limit, fuse margin, wire gauge drop), topology code block,
   wet-environment safety bullets, budget summary row + recommended ask. venv `~/.venvs/xlsx` for openpyxl/
   pypdf/python-docx; `~/.venvs/plots` for matplotlib (Noto fonts).
-- Save both to `/home/haihanli/docs/`, send via MEDIA:.
+- Save both to `~/docs/`, send via MEDIA:.

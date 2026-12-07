@@ -3,7 +3,7 @@
 Session detail for the board-game-ai-agent umbrella: multiplayer evals and
 the "what should humans do" mining pass.
 
-## Runs (all in /home/haihanli/azul, git commits c1926ea, f593044, c55e8e9,
+## Runs (all in ~/azul, git commits c1926ea, f593044, c55e8e9,
 0282f99)
 - `eval_multi.py` — 2/3/4p × {complete, biggest, random} × 10 seeds,
   seat = seed % n, 0.2 s/move → `mcts_multi.csv`.

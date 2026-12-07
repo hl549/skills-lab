@@ -45,7 +45,7 @@ the vendor name and confirm the canonical domain first** (Bing's `u=` param is
 company. Only then start the blocked-page-recovery ladder.
 
 ## Deliverable convention (matches user preference)
-Full comparison → `/home/haihanli/docs/<topic>.md` + CSV shortlist, attached via
+Full comparison → `~/docs/<topic>.md` + CSV shortlist, attached via
 MEDIA, with only conclusions + 2–4 narrowing questions inline (WeChat truncates long
 tables). Catbox fallback: `curl -F "reqtype=fileupload" -F "fileToUpload=@f"
 https://catbox.moe/user/api.php` (the `reqtype` field is REQUIRED; omit it and catbox

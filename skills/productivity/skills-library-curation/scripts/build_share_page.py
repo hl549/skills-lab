@@ -85,7 +85,7 @@ def parse_skill_file(text):
         fm["description"] = desc.group(1).strip().strip("\"'")
     return fm, body
 
-def cap_words(text, n=200):
+def cap_words(text, n=100):
     words = text.split()
     if len(words) <= n:
         return text, False
@@ -283,7 +283,7 @@ def load_catalog(domain_map):
         seen.add(name)
         cat = parts[0]  # top-level category dir (works for depths 2-4)
         desc = fm.get("description", "")
-        short, _trunc = cap_words(desc, 200)
+        short, _trunc = cap_words(desc, 100)
         skills.append({
             "name": name,
             "description": desc,

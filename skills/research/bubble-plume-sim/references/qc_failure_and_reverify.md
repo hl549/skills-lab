@@ -32,7 +32,7 @@ result.mat + frames + video all exist after a finished run; only the QC
 gate blocks the case. Re-run just the verifier:
 
 ```bash
-matlab -nodisplay -singleCompThread -r "addpath('/home/haihanli/plume-video-work/server'); \
+matlab -nodisplay -singleCompThread -r "addpath('~/plume-video-work/server'); \
   report=verify_run_video('<runs60x80/case>','<videos/case>'); exit"
 ```
 

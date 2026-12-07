@@ -27,7 +27,7 @@ Resolve helper paths from this loaded skill directory (`SKILL_ROOT`), and keep t
 
 # Lab Equipment Procurement (UK)
 
-Advisory procurement for a Cambridge-based researcher buying lab/industrial gear in GBP. Unlike `retail-price-lookup` (exact live price for one item), the deliverable here is **spec-driven selection**: physical constraint math → tiered model options with budget ranges → UK supplier map → open questions to pin the final choice.
+Advisory procurement methodology for lab/industrial equipment purchases (worked context: a Cambridge-based researcher buying gear in GBP; named suppliers and price tiers below are UK examples, adapt to your region). Unlike `retail-price-lookup` (exact live price for one item), the deliverable here is **spec-driven selection**: physical constraint math → tiered model options with budget ranges → UK supplier map → open questions to pin the final choice.
 
 ## Procedure
 

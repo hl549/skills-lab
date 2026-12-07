@@ -39,7 +39,7 @@ number.
   BFS-U3-16S7M-C twice).
 - Draft template: `templates/procurement-rfq-email.md` (same skill) — GBP unit
   price, lead time, warranty, academic discount, discontinued-model substitution
-  clause. Save as .txt in `/home/haihanli/docs/` and attach via `MEDIA:`.
+  clause. Save as .txt in `~/docs/` and attach via `MEDIA:`.
 
 **Pitfall (misread codes from a screenshot):** optical char confusions are
 common — `M` vs `Q` (GO-2400M read as GO-2400Q), `S` vs a digit (16S7M read as

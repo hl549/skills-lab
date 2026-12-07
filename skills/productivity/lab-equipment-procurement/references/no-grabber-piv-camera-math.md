@@ -64,6 +64,6 @@ Fastest USB3 full-frame fps in catalog (dedup by base model):
 3. Deliver a 3-tier table (USB3 / GigE / USB2) + "what changes when you ROI down 1MP".
 4. State the feasibility answer explicitly: which spec points are reachable no-grabber,
    which force a grabber or CXP.
-Output convention: full CSV → `/home/haihanli/docs/…` + MEDIA attach; 2–4 narrowing
+Output convention: full CSV → `~/docs/…` + MEDIA attach; 2–4 narrowing
 questions inline (WeChat truncates). See sibling `stemmer-imaging-cameras.md` for the
 crawl mechanics + the hyphen-domain pitfall.

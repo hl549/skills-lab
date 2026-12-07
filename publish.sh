@@ -36,6 +36,27 @@ for n in sel:
 print(f"mirror: {len(sel)} curated skills -> {site}")
 EOF
 
+# 2b. 公开镜像泛化：个人绝对路径 → ~（只改镜像副本，本地库不动）
+python3 - "$SITE/skills" <<'EOF'
+import sys
+from pathlib import Path
+home = str(Path.home())
+n_files = n_hits = 0
+EXTS = {".md", ".py", ".json", ".txt", ".yaml", ".yml", ".sh", ".mjs", ".js", ".html", ".csv"}
+for f in Path(sys.argv[1]).rglob("*"):
+    if not f.is_file() or f.suffix not in EXTS:
+        continue
+    try:
+        t = f.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        continue
+    if home in t:
+        f.write_text(t.replace(home, "~"), encoding="utf-8")
+        n_files += 1
+        n_hits += t.count(home)
+print(f"generalize: {n_hits} personal-path hits -> {n_files} mirrored files")
+EOF
+
 # 3. 提交并推送（GitHub Pages 1–2 分钟内自动更新）
 cd "$SITE"
 git add -A

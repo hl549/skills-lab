@@ -3,7 +3,7 @@
 Fill [brackets], drop in the model list, send to the supplier's regional
 sales address (Stemmer Imaging: `uk.sales@stemmer-imaging.com` — see
 `references/stemmer-imaging-cameras.md`). Keep under ~250 words; one email,
-no attachments needed. Save the draft as .txt in /home/haihanli/docs/ and
+no attachments needed. Save the draft as .txt in ~/docs/ and
 attach via MEDIA: per the user's WeChat delivery convention.
 
 ```

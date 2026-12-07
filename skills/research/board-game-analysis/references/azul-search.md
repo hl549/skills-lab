@@ -4,7 +4,7 @@ Session-specific detail for the board-game-ai-agent umbrella. Keep this file
 task-focused; the SKILL.md carries the reusable method.
 
 ## Workspaces
-- Engine + search: `/home/haihanli/azul/` (git-tracked).
+- Engine + search: `~/azul/` (git-tracked).
   - `azul_engine.py` — validated engine; `Game.clone()` added this session.
   - `search.py` — `MCTSPlayer` (lazy expansion, full rollout,
     self-interested backup, floor-move pruning, `max_iters`).

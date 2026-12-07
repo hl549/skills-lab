@@ -1,0 +1,13 @@
+{
+  "measured_message_limit": null,
+  "measured_char_limit": null,
+  "measurement_date": null,
+  "count_unit": "python-characters",
+  "messages": [
+    {
+      "kind": "text",
+      "text": "Replace with the complete summary including its gate report."
+    }
+  ],
+  "additional_transport_units": 0
+}

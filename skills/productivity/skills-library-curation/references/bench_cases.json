@@ -1,0 +1,459 @@
+[
+ {
+  "id": 1,
+  "domain": "lit",
+  "query": "帮我系统梳理电解水气泡动力学 PIV 实验的文献，建一个文献池并筛出关键论文",
+  "expect": [
+   "literature-review-pipeline"
+  ]
+ },
+ {
+  "id": 2,
+  "domain": "lit",
+  "query": "查一下 arXiv:2305.01234 这篇论文的元数据和引用",
+  "expect": [
+   "arxiv"
+  ]
+ },
+ {
+  "id": 3,
+  "domain": "lit",
+  "query": "不用 API key，从 OpenAlex 批量抓取某个主题近十年的论文",
+  "expect": [
+   "openalex-bulk-retrieval"
+  ]
+ },
+ {
+  "id": 4,
+  "domain": "lit",
+  "query": "精读这篇论文，把方法、假设和证据逐条拆开",
+  "expect": [
+   "paper-close-reading"
+  ]
+ },
+ {
+  "id": 5,
+  "domain": "lit",
+  "query": "给这个结论找几个可以追溯的引用来源",
+  "expect": [
+   "grounded-citations"
+  ]
+ },
+ {
+  "id": 6,
+  "domain": "lit",
+  "query": "这个网页打不开，帮我恢复里面的内容",
+  "expect": [
+   "web-retrieval"
+  ]
+ },
+ {
+  "id": 7,
+  "domain": "lit",
+  "query": "把我这些文献笔记整理成一个带来源标注的知识 wiki",
+  "expect": [
+   "llm-wiki"
+  ]
+ },
+ {
+  "id": 8,
+  "domain": "lit",
+  "query": "监控几个博客，有更新就提醒我",
+  "expect": [
+   "blogwatcher"
+  ]
+ },
+ {
+  "id": 9,
+  "domain": "sim",
+  "query": "跑一个水中气泡羽流的模拟，估计一下羽流上升速度",
+  "expect": [
+   "bubble-plume-sim"
+  ]
+ },
+ {
+  "id": 10,
+  "domain": "sim",
+  "query": "用蒙特卡洛模拟验证一下这个期望值的说法对不对",
+  "expect": [
+   "monte-carlo-verification"
+  ]
+ },
+ {
+  "id": 11,
+  "domain": "sim",
+  "query": "这个数值计算引擎太慢，帮我在原代码上原地优化",
+  "expect": [
+   "numerical-engine-inplace-opt"
+  ]
+ },
+ {
+  "id": 12,
+  "domain": "fig",
+  "query": "画一张出版级的 PIV 速度场图，16:9 比例",
+  "expect": [
+   "scientific-figures"
+  ]
+ },
+ {
+  "id": 13,
+  "domain": "fig",
+  "query": "在保持原有主题色和字体不变的情况下修改这个 Excel 表格",
+  "expect": [
+   "xlsx-workflows"
+  ]
+ },
+ {
+  "id": 14,
+  "domain": "fig",
+  "query": "帮我检查这份报告里的图表和数据有没有问题",
+  "expect": [
+   "artifact-review"
+  ]
+ },
+ {
+  "id": 15,
+  "domain": "fig",
+  "query": "把这份扫描版 PDF 里的文字提取出来",
+  "expect": [
+   "ocr-and-documents"
+  ]
+ },
+ {
+  "id": 16,
+  "domain": "write",
+  "query": "帮我起草一封回复审稿人的 rebuttal 信",
+  "expect": [
+   "research-paper-writing"
+  ]
+ },
+ {
+  "id": 17,
+  "domain": "write",
+  "query": "生成一份中英双语的 PDF 实验报告",
+  "expect": [
+   "cjk-pdf-reports"
+  ]
+ },
+ {
+  "id": 18,
+  "domain": "write",
+  "query": "把这几组数据做成一套幻灯片",
+  "expect": [
+   "presentation-workflows"
+  ]
+ },
+ {
+  "id": 19,
+  "domain": "write",
+  "query": "把这两个 PDF 合并成一个文件",
+  "expect": [
+   "pdf"
+  ]
+ },
+ {
+  "id": 20,
+  "domain": "write",
+  "query": "这段文字 AI 味太重，改得像真人写的",
+  "expect": [
+   "humanizer"
+  ]
+ },
+ {
+  "id": 21,
+  "domain": "procure",
+  "query": "比较两家供应商的高速相机报价，给我一个采购建议",
+  "expect": [
+   "lab-equipment-procurement"
+  ]
+ },
+ {
+  "id": 22,
+  "domain": "procure",
+  "query": "查一下这个型号相机现在英国供应商的零售价",
+  "expect": [
+   "retail-price-lookup"
+  ]
+ },
+ {
+  "id": 23,
+  "domain": "procure",
+  "query": "监控这个设备价格，降到目标价位就提醒我",
+  "expect": [
+   "product-price-monitor"
+  ]
+ },
+ {
+  "id": 24,
+  "domain": "procure",
+  "query": "帮我在采购表里给每个产品补上准确的商品页链接",
+  "expect": [
+   "catalog-product-page-links"
+  ]
+ },
+ {
+  "id": 25,
+  "domain": "deliver",
+  "query": "把做好的图和报告发到我微信",
+  "expect": [
+   "wechat-delivery"
+  ]
+ },
+ {
+  "id": 26,
+  "domain": "deliver",
+  "query": "整理一批成品文件准备传给别人",
+  "expect": [
+   "delivery-bundle"
+  ]
+ },
+ {
+  "id": 27,
+  "domain": "deliver",
+  "query": "把我们的聊天记录归档一下",
+  "expect": [
+   "chat-history-archiving"
+  ]
+ },
+ {
+  "id": 28,
+  "domain": "platform",
+  "query": "Hermes 的模型路由怎么改配置",
+  "expect": [
+   "hermes-model-routing",
+   "hermes-agent"
+  ]
+ },
+ {
+  "id": 29,
+  "domain": "platform",
+  "query": "重新审计 skills 库，合并重复的技能",
+  "expect": [
+   "skills-library-curation"
+  ]
+ },
+ {
+  "id": 30,
+  "domain": "platform",
+  "query": "用 Codex 跑一个大型编码任务",
+  "expect": [
+   "external-coding-agents"
+  ]
+ },
+ {
+  "id": 31,
+  "domain": "platform",
+  "query": "盯着那个后台跑的编码 agent，别让它跑飞了",
+  "expect": [
+   "external-agent-job-supervision"
+  ]
+ },
+ {
+  "id": 32,
+  "domain": "games",
+  "query": "评估一下这个棋盘局面的走法，用蒙特卡洛树搜索",
+  "expect": [
+   "board-game-analysis"
+  ]
+ },
+ {
+  "id": 33,
+  "domain": "games",
+  "query": "开一局苏格兰场风格的警匪追踪推理游戏",
+  "expect": [
+   "scotland-yard-sim"
+  ]
+ },
+ {
+  "id": 34,
+  "domain": "none",
+  "query": "今天伦敦天气怎么样",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 35,
+  "domain": "none",
+  "query": "随便聊聊天",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 36,
+  "domain": "lit",
+  "query": "我想做一个以这篇2003年文章为种子的文献整理，主题是simulation algorithms of bubbly flow，集中在近十年",
+  "expect": [
+   "literature-review-pipeline"
+  ],
+  "note": "real WA 2026-11-10"
+ },
+ {
+  "id": 37,
+  "domain": "lit",
+  "query": "有没有什么文章或者研究是关于羽毛球发力的力学模型的？场地中移动和击球的建模和统计呢？",
+  "expect": [
+   "literature-review-pipeline",
+   "openalex-bulk-retrieval"
+  ],
+  "note": "real WX 2026-11-23; paper-discovery family overlap — judge wobbles between lit-pipeline and openalex, both defensible"
+ },
+ {
+  "id": 38,
+  "domain": "lit",
+  "query": "可以让Codex和deepseek审核一遍这个文献列表信息吗？",
+  "expect": [
+   "literature-review-pipeline",
+   "external-coding-agents"
+  ],
+  "note": "real WX 2026-11-23; standalone routing genuinely ambiguous (tool-name mention competes with task-type); both defensible first-pass"
+ },
+ {
+  "id": 39,
+  "domain": "sim",
+  "query": "我想重新跑一下气泡羽流的CFD算例，高度80cm宽度60cm，气泡源宽度1mm，slip speed可变",
+  "expect": [
+   "bubble-plume-sim"
+  ],
+  "note": "real WA 2026-10-17"
+ },
+ {
+  "id": 40,
+  "domain": "sim",
+  "query": "让Codex对MATLAB代码进行原地优化吧，原来的位置也得挂上，然后跑一下测试",
+  "expect": [
+   "numerical-engine-inplace-opt",
+   "external-coding-agents"
+  ],
+  "note": "real WA 2026-10-17; methodology+executor two-skill case — real flow loads both; judge wobbles between them"
+ },
+ {
+  "id": 41,
+  "domain": "games",
+  "query": "炸金花这六种牌型的概率分别是多少？",
+  "expect": [
+   "board-game-analysis"
+  ],
+  "note": "real WA 2026-10-26"
+ },
+ {
+  "id": 42,
+  "domain": "games",
+  "query": "帮我分析一下每一轮的期望收入，以及每轮游戏在第几次行动后结束的概率分布",
+  "expect": [
+   "board-game-analysis"
+  ],
+  "note": "real WA 2026-09-30 (Azul)"
+ },
+ {
+  "id": 43,
+  "domain": "write",
+  "query": "下周给组里同学讲一下AI的进展和如何在科研中使用AI，做一个二十分钟左右的讲座",
+  "expect": [
+   "presentation-workflows"
+  ],
+  "note": "real WA 2026-10-09"
+ },
+ {
+  "id": 44,
+  "domain": "write",
+  "query": "两页放这么多内容有点拥挤，扩充到六页以上，先讲agent工作流程，再分开讲architecture每个部分",
+  "expect": [
+   "presentation-workflows"
+  ],
+  "note": "real WA 2026-10-12"
+ },
+ {
+  "id": 45,
+  "domain": "procure",
+  "query": "想要一个500-1000fps的相机，保证帧率的同时曝光时间可调，分辨率最好2k，大概什么价格？",
+  "expect": [
+   "lab-equipment-procurement",
+   "retail-price-lookup"
+  ],
+  "note": "real WX 2026-08-26; standalone spec-to-price ambiguous between procurement scoping and price lookup; real context = PIV camera selection"
+ },
+ {
+  "id": 46,
+  "domain": "procure",
+  "query": "老师让我在Stemmer Imaging上找一个符合实验的相机，给我一个这个网站上能买到的相机总结",
+  "expect": [
+   "lab-equipment-procurement"
+  ],
+  "note": "real WX 2026-09-02"
+ },
+ {
+  "id": 47,
+  "domain": "procure",
+  "query": "搜一下英国直飞中国的机票价格，十二月八号以后出发，一月初回英国",
+  "expect": [
+   "product-price-monitor",
+   "retail-price-lookup"
+  ],
+  "note": "real WX 2026-11-10; deliberately ambiguous pair"
+ },
+ {
+  "id": 48,
+  "domain": "deliver",
+  "query": "把已经完成的视频和图片数据整理在一个地址里，通过ssh传到我自己的电脑，原始数据不用传",
+  "expect": [
+   "delivery-bundle"
+  ],
+  "note": "real WA 2026-11-02 (media_hub)"
+ },
+ {
+  "id": 49,
+  "domain": "deliver",
+  "query": "成品文件整理好之后，我在别的电脑上怎么用ssh拉取？给我一条指令",
+  "expect": [
+   "delivery-bundle"
+  ],
+  "note": "real WX 2026-11-24 (media_hub pull); rewritten self-contained — original was context-dependent"
+ },
+ {
+  "id": 50,
+  "domain": "platform",
+  "query": "现在这个机器里有多少个skills呢？给一个结构化的列表",
+  "expect": [
+   "skills-library-curation"
+  ],
+  "note": "real WA 2026-10-28"
+ },
+ {
+  "id": 51,
+  "domain": "platform",
+  "query": "能不能让Codex审核一下这些skills写个报告，然后做skills的合并、删减和经验总结",
+  "expect": [
+   "skills-library-curation"
+  ],
+  "note": "real WA 2026-10-28"
+ },
+ {
+  "id": 52,
+  "domain": "platform",
+  "query": "我GitHub上有个paper search agent的库，让Codex把内容都换成英文，readme只留一个流程图",
+  "expect": [
+   "repo-selfserve-english"
+  ],
+  "note": "real WA 2026-10-13; niche skill"
+ },
+ {
+  "id": 53,
+  "domain": "none",
+  "query": "harness是什么呀",
+  "expect": [
+   "none"
+  ],
+  "note": "real WA 2026-10-12; pure concept question. Replaced 2026-12-06 borderline case (deepseek infra显卡赚钱 — web-retrieval defensible there)."
+ },
+ {
+  "id": 54,
+  "domain": "none",
+  "query": "记忆表是不是不用装在显存里呀",
+  "expect": [
+   "none"
+  ],
+  "note": "real WA 2026-12-05, general knowledge"
+ }
+]

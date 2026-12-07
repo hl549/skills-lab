@@ -1,0 +1,9 @@
+Extract only claims stated in each supplied title/abstract. Return a JSON array in input order, one object per input, with these fields:
+- id: exact input id
+- research_question: string or null
+- methods: list of strings supported by the abstract
+- quantitative_results: list of objects {value: string, units: string or null, source_quote: exact supplied text}
+- contribution: string or null, explicitly an author-reported contribution
+- limitations: list of limitations actually stated in the supplied text
+- unknowns: list of requested fields the supplied text cannot establish
+Never infer unseen full-text methods, equations, causal conclusions or numbers. Empty lists/null mean not stated, not a negative result. Preserve numerical precision and uncertainty. For missing abstracts, use title-level subject information only and leave results unknown. No commentary outside JSON.

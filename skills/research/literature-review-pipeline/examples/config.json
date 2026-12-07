@@ -1,0 +1,11 @@
+{
+  "domain_context": {
+    "field": "user-selected domain",
+    "subfields": [],
+    "notes": ""
+  },
+  "filter": {
+    "batch_size": 15,
+    "keep_threshold": 6
+  }
+}

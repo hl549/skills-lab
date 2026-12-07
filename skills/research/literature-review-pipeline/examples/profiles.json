@@ -1,0 +1,23 @@
+{
+  "profiles": {
+    "example": {
+      "journals": {},
+      "arxiv_cats": [
+        "physics.flu-dyn"
+      ],
+      "prefilter": {
+        "keywords": [],
+        "apply_to": [
+          "journals"
+        ]
+      },
+      "criteria": {
+        "topic": "用户中心问题 / user central question",
+        "subfields": [],
+        "notes": "Retain supplied seeds and classics; no invented data.",
+        "rubric_hint": "9–10 directly answers the question; 6–8 relevant methods; 0–4 peripheral."
+      },
+      "days": 7
+    }
+  }
+}

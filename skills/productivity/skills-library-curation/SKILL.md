@@ -104,6 +104,17 @@ return empty content (use ≥2048 + one retry); max_tokens=60 caused the
 first run's fake 24/35. Reports land in
 `~/skills_audit/skill_bench_<date>.md|.json`.
 
+**Judge wobble (2026-12-07)**: at temperature=0 the local vLLM judge still
+varies BETWEEN runs on borderline cases (pool-size changes shift logits).
+Never chase one run: re-run; only failures stable across runs are real
+defects → widen the case's expect list with a dated note (same policy as
+#40/#45). Observed after installing 5 ARS skills (pool 103→109): run1
+51/54 (#37/#44/#53 fail), run2 52/54 (#37/#38 fail) — #44/#53 wobbled back;
+#37 (badminton paper-finding → deep-research) and #38 (Codex/deepseek list
+review → external-audit-rounds) are genuine ambiguities, expect updates
+pending re-run. Long foreground commands inside execute_code can trip the
+approval-gate timeout — run benches via background terminal instead.
+
 ## Share site
 
 Public share page: repo `hl549/skills-lab` (GitHub Pages
@@ -113,9 +124,14 @@ catch nested categories like mlops/evaluation/*, single-skill categories like
 image-processing/SKILL.md) + latest bench report. Clickable cards open a
 modal with the fully rendered SKILL.md (mini markdown renderer: fences,
 headings, lists w/ `<li value>`, tables, inline), per-skill dependency tags
-(regex rules over name+description+body), ≤200-word card descriptions (full
-description in modal), 使用指南 tab (about / how to use / how to submit / LLM
-compat / rules). Pages itself may 404 .md paths — blob links are what matter.
+(regex rules over name+description+body), ≤100-word card descriptions (full
+description in modal), overview tab carries the full clickable card grid
+(click → modal, same renderer as the catalog tab) plus an 外部推荐 section
+rendering link-only third-party entries (`external` array in
+share_select.json: name/desc/skills/license/author/repo — CC-BY-NC content
+is never mirrored, links + attribution only), bilingual 中/EN UI via
+data-i18n + localStorage, 使用指南 tab (about / how to use / how to submit /
+LLM compat / rules). Pages itself may 404 .md paths — blob links are what matter.
 
 **Curated subset (v3, 2026-12-07)**: the site shows only the 20 non-generic
 custom skills listed in `scripts/share_select.json` (user wants ≤20, minus
@@ -129,8 +145,10 @@ members by editing share_select.json + republishing; the bench tab keeps the
 full-library 54-case scope with an explicit note.
 
 - Publish (one command): `bash ~/skills_site/publish.sh` — rebuild page →
-  rebuild curated mirror → commit → push; Pages live in ~1–2 min (poll for
-  the new tagline string, not just HTTP 200).
+  rebuild curated mirror → generalize personal absolute paths to `~` in the
+  mirror copy only (step 2b; local library untouched) → commit → push;
+  Pages live in ~1–2 min (poll md5 against local index.html, not just
+  HTTP 200).
 - Contribution channel: Issues「技能提案」structured form
   (`.github/ISSUE_TEMPLATE/skill-proposal.yml`, blank issues disabled);
   merge after review + trigger verification, rerun the routing bench, republish.
@@ -161,6 +179,15 @@ full-library 54-case scope with an explicit note.
   `aliases:` + variant section silently breaks triggers.
 - **Codex execution time**: xhigh on ~100 markdown files = 30–90 min.
   Budget for it; background + notify, no babysitting.
+- **Third-party skill installs (ARS pattern, 2026-12-07)**: copy each skill
+  dir verbatim into the category dir; copy upstream root-level dependency
+  dirs it references (`shared/`, `agents/`, `scripts/`) as SIBLINGS in the
+  same category so `../shared/...` refs resolve as-is; per-skill
+  LOCAL-INSTALL.md (source URL, © + license + URL, install date, upstream
+  version, dependency map) + category-level VENDOR-NOTES.md; verify dep
+  dirs contain no stray SKILL.md (else they pollute routing pool + counts);
+  update DOMAIN.md. Non-commercial-licensed content stays private — the
+  site links to upstream only.
 - **Grades are claims, not facts**: only the round-2 independent audit
   (or your own re-derivation) can certify B/C→A. MANIFEST text is the
   executor's self-report.

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Build a self-contained shareable HTML page for the skills library (v2).
+"""Build a self-contained shareable HTML page for the skills library (v3).
+
+v3 changes over v2:
+- curated display: only skills listed in scripts/share_select.json appear on
+  the site and in the repo mirror (non-generic custom skills; agent-bundled
+  ones excluded - see .bundled_manifest); the full library stays local
+- header shows curated count + library total; bench tab notes full-library scope
 
 v2 changes over v1:
 - every skill card is clickable -> modal with the FULL rendered SKILL.md body
@@ -28,6 +34,7 @@ OUT = AUDIT / "skills_library_share.html"
 REPO_BLOB = "https://github.com/hl549/skills-lab/blob/main/skills/"
 ISSUES_NEW = "https://github.com/hl549/skills-lab/issues/new/choose"
 REPO_URL = "https://github.com/hl549/skills-lab"
+SELECT_FILE = Path(__file__).resolve().parent / "share_select.json"
 
 DOMAIN_LABELS = {
     "lit": "文献", "sim": "模拟", "fig": "图表与数据", "write": "写作",
@@ -292,6 +299,13 @@ def load_bench():
     cases = json.loads(latest.read_text(encoding="utf-8"))
     return latest.stem.replace("skill_bench_", ""), cases
 
+def load_selected():
+    """Curated name list for the share site (None = show everything)."""
+    if not SELECT_FILE.exists():
+        return None
+    data = json.loads(SELECT_FILE.read_text(encoding="utf-8"))
+    return [n.strip() for n in data.get("selected", []) if n.strip()]
+
 # ---------------------------------------------------------------- page
 
 CSS = """
@@ -378,7 +392,7 @@ function cardHtml(s) {
     <div class="viewmore">点击查看全文 ▸</div></div>`;
 }
 
-document.getElementById('ovGrid').innerHTML = D.order.map(d => {
+document.getElementById('ovGrid').innerHTML = D.order.filter(d => (byDomain[d] || []).length).map(d => {
   const n = (byDomain[d] || []).length;
   return `<div class="card"><h3>${esc(d)} · ${esc(D.labels[d] || '')}</h3><p>${n} 个技能</p>
     <span class="tag">${esc((byDomain[d] || []).slice(0, 4).map(s => s.name).join(', '))}${n > 4 ? ' …' : ''}</span></div>`;
@@ -445,9 +459,10 @@ GUIDE = """
     <div class="card guide-card">
       <h3>📖 关于本站</h3>
       <p>这是大家共有的技能仓库——把<b>好用、好玩、可复现</b>的 AI agent 技能收集起来互相分享。
-      每个技能都是一段浓缩的可复用操作规程：什么时候触发、按什么步骤做、避开哪些坑、怎么验证结果。
-      内容来自实验室真实使用的 Hermes Agent 技能库（自动生成），按研究工作流分为
-      9 大域（文献 / 模拟 / 图表数据 / 写作 / 采购 / 交付 / 平台 / 侧项目 / 通用），
+      本站从实验室 Hermes 技能库（全库 __NTOTAL__ 个）中<b>精选 __NSKILLS__ 个非通用技能</b>；
+      agent 自带的技能不收录（自带 agent，无需分享）。每个技能都是一段浓缩的可复用操作规程：
+      什么时候触发、按什么步骤做、避开哪些坑、怎么验证结果。按研究工作流分为 __NDOMAINS__ 大域
+      （文献 / 模拟 / 图表数据 / 写作 / 采购 / 交付 / 平台 / 侧项目），
       路由质量由 __NBENCH__ 个含真实历史请求的 benchmark 用例持续回归验证。</p>
     </div>
     <div class="card guide-card">
@@ -465,6 +480,7 @@ GUIDE = """
       <a class="btn" href="__ISSUES__" target="_blank" rel="noopener noreferrer">提交新技能 / 改进建议 ↗</a><br>
       2. 按表单填写：技能名称、它解决什么问题、触发语句、步骤与易踩的坑。<br>
       3. 维护者审核并验证触发效果后合入技能库，重跑 benchmark，本页自动更新。<br>
+      4. 希望把全库中某个技能收进精选集、或改进现有技能，也请在提案中说明理由。<br>
       熟悉 git 的同学也可以直接把技能文件以 PR 形式提交到仓库的 <code>skills/</code> 目录。</p>
     </div>
     <div class="card guide-card">
@@ -482,7 +498,8 @@ GUIDE = """
       3. 新建技能必须指定主域；改域 = 改映射一行，不动目录结构。<br>
       4. description 或索引变更后重跑 routing benchmark，任何域回退 = 硬失败。<br>
       5. 域视图用于按域审计覆盖缺口。<br>
-      6. 库变更后运行 <code>~/skills_site/publish.sh</code>：一键重建页面 + 同步技能镜像 + 推送。</p>
+      6. 库变更后运行 <code>~/skills_site/publish.sh</code>：一键重建页面 + 同步精选镜像 + 推送。<br>
+      7. 本站只展示精选集（清单：<code>scripts/share_select.json</code>）；精选 ≠ 删库，全库留在实验室本地。</p>
     </div>
   </section>
 """
@@ -492,17 +509,18 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skills 库分享页 · __GEN__</title>
+<title>Skills 精选分享 · __GEN__</title>
 <style>__CSS__</style>
 </head>
 <body>
 <header>
-  <h1>Skills 库分享页</h1>
+  <h1>Skills 精选分享页</h1>
   <div class="tagline">大家共有的技能仓库——分享好用、好玩、可复现的 AI agent 技能</div>
-  <div class="sub">Hermes Agent 技能库 · 按研究工作流分域管理 · 点击任意技能卡片查看完整内容 · 生成于 __GEN__</div>
+  <div class="sub">实验室 Hermes 技能库精选 · 只收录非通用自研技能 · 点击任意技能卡片查看完整内容 · 生成于 __GEN__</div>
   <div class="chips">
-    <span class="chip">技能 <b>__NSKILLS__</b></span>
-    <span class="chip">域 <b>__NDOMAINS__</b></span>
+    <span class="chip">精选技能 <b>__NSKILLS__</b></span>
+    <span class="chip">全库 <b>__NTOTAL__</b></span>
+    <span class="chip">覆盖域 <b>__NDOMAINS__</b></span>
     <span class="chip">基准用例 <b>__NBENCH__</b></span>
     <span class="chip">通过 <b>__NPASS__</b></span>
   </div>
@@ -516,8 +534,9 @@ TEMPLATE = """<!DOCTYPE html>
 </header>
 <main>
   <section id="overview" class="on">
-    <p>实验室共享的 AI agent 技能库：每个技能是一段可复用的操作规程
-    （触发条件、步骤、坑、验证方法），按研究流程分为 9 个域。
+    <p>实验室 Hermes 技能库（全库 __NTOTAL__ 个，agent 自带技能不收录）中的
+    <b>精选 __NSKILLS__ 个非通用技能</b>：每个技能是一段可复用的操作规程
+    （触发条件、步骤、坑、验证方法），覆盖 __NDOMAINS__ 个研究工作流域。
     <b>点击任意技能卡片即可查看完整内容</b>；路由质量由 __NBENCH__ 例 benchmark
     持续回归验证（含真实历史请求）。</p>
     <div class="grid" id="ovGrid"></div>
@@ -564,11 +583,12 @@ __GUIDE__
 </html>
 """
 
-def build_html(skills, bench_date, bench_cases, mapped_missing):
+def build_html(skills, bench_date, bench_cases, mapped_missing, total_library=None):
     n_pass = sum(1 for c in bench_cases if c.get("ok")) if bench_cases else 0
     stats = {
         "skills": len(skills),
-        "domains": len(DOMAIN_ORDER),
+        "total_library": total_library if total_library is not None else len(skills),
+        "domains": len({s["domain"] for s in skills}),
         "bench_cases": len(bench_cases) if bench_cases else 0,
         "bench_pass": n_pass,
         "generated": str(date.today()),
@@ -585,7 +605,8 @@ def build_html(skills, bench_date, bench_cases, mapped_missing):
     if bench_cases:
         bench_summary = (
             f'<p class="note">最近一次路由基准（{bench_date}）：<b>{n_pass}/{len(bench_cases)}</b> 通过。'
-            "用例含真实历史请求；个别用例为记录在案的 legitimately 歧义场景，接受合理替代。</p>")
+            "用例含真实历史请求；个别用例为记录在案的 legitimately 歧义场景，接受合理替代。"
+            "基准针对实验室完整技能库；本站展示精选集。</p>")
     else:
         bench_summary = ""
 
@@ -600,6 +621,7 @@ def build_html(skills, bench_date, bench_cases, mapped_missing):
             .replace("__DATA__", data_json)
             .replace("__GEN__", stats["generated"])
             .replace("__NSKILLS__", str(stats["skills"]))
+            .replace("__NTOTAL__", str(stats["total_library"]))
             .replace("__NDOMAINS__", str(stats["domains"]))
             .replace("__NBENCH__", str(stats["bench_cases"]))
             .replace("__NPASS__", str(stats["bench_pass"]))
@@ -614,9 +636,19 @@ def main():
     domain_map = parse_domain_map()
     skills, mapped_missing = load_catalog(domain_map)
     bench_date, bench_cases = load_bench()
-    stats, mapped_missing = build_html(skills, bench_date, bench_cases, mapped_missing)
+    selected = load_selected()
+    if selected:
+        by_name = {s["name"]: s for s in skills}
+        curated = [by_name[n] for n in selected if n in by_name]
+        miss = [n for n in selected if n not in by_name]
+        if miss:
+            print(f"WARN selected names not in catalog: {miss}")
+    else:
+        curated = skills
+    stats, mapped_missing = build_html(curated, bench_date, bench_cases,
+                                       mapped_missing, total_library=len(skills))
     print(f"wrote {OUT} ({OUT.stat().st_size:,} bytes)")
-    print(f"skills={stats['skills']} bench={stats['bench_pass']}/{stats['bench_cases']}")
+    print(f"curated={stats['skills']}/{stats['total_library']} bench={stats['bench_pass']}/{stats['bench_cases']}")
     if mapped_missing:
         print(f"WARN mapped names not in catalog: {mapped_missing}")
 

@@ -104,6 +104,30 @@ return empty content (use ≥2048 + one retry); max_tokens=60 caused the
 first run's fake 24/35. Reports land in
 `~/skills_audit/skill_bench_<date>.md|.json`.
 
+## Share site
+
+Public mirror + share page: repo `hl549/skills-lab` (GitHub Pages
+https://hl549.github.io/skills-lab/). `scripts/build_share_page.py` generates
+a single-file HTML from DOMAIN.md + all `**/SKILL.md` (recursive glob — must
+catch nested categories like mlops/evaluation/*, single-skill categories like
+image-processing/SKILL.md) + latest bench report. v2 features: clickable cards
+open a modal with the fully rendered SKILL.md (mini markdown renderer: fences,
+headings, lists w/ `<li value>`, tables, inline), per-skill dependency tags
+(regex rules over name+description+body), ≤200-word card descriptions (full
+description in modal), 使用指南 tab (about / how to use / how to submit / LLM
+compat / rules). Repo mirrors the whole library under `skills/` (exclude
+.curator_backups, __pycache__, *.pyc) so each modal links to the raw GitHub
+file; Pages itself may 404 .md paths — blob links are what matter.
+
+- Publish (one command): `bash ~/skills_site/publish.sh` — rebuild page →
+  rsync mirror → commit → push; Pages live in ~1–2 min (poll for the new
+  tagline string, not just HTTP 200).
+- Contribution channel: Issues「技能提案」structured form
+  (`.github/ISSUE_TEMPLATE/skill-proposal.yml`, blank issues disabled);
+  merge after review + trigger verification, rerun the routing bench, republish.
+- Sensitive-content gate: grep SKILL.md for token patterns before publishing
+  (placeholders like `ghp_xx...xxxx` / `your_api_key_here` are fine).
+
 
 ## Pitfalls
 - **Category subdirectories**: skill dirs live at

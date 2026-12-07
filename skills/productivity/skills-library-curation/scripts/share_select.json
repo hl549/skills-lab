@@ -1,0 +1,25 @@
+{
+  "note": "分享站精选清单（20 个非通用自研技能）。收录标准：DOMAIN.md 8 个研究域内 + 非 agent 自带（.bundled_manifest 可查）+ 对同学有用或好玩。修改后运行 bash ~/skills_site/publish.sh 生效。",
+  "selected": [
+    "literature-review-pipeline",
+    "lit-fulltext-enrich-audit",
+    "openalex-bulk-retrieval",
+    "paper-close-reading",
+    "bubble-plume-sim",
+    "monte-carlo-verification",
+    "scientific-figures",
+    "artifact-review",
+    "xlsx-workflows",
+    "cjk-pdf-reports",
+    "presentation-workflows",
+    "lab-equipment-procurement",
+    "retail-price-lookup",
+    "delivery-bundle",
+    "wechat-delivery",
+    "hermes-messaging-gateway",
+    "hermes-model-routing",
+    "skills-library-curation",
+    "scotland-yard-sim",
+    "board-game-analysis"
+  ]
+}

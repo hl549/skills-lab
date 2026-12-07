@@ -1,9 +1,0 @@
-# Evaluation variants (reviewed 2026-10-28)
-
-- Standard benchmarks: select task IDs from the installed task registry. MMLU, GSM8K, HellaSwag, TruthfulQA, ARC, PIQA and code tasks measure different behavior; group names and metric suffixes vary by release.
-- Training tracking: export a complete Hugging Face checkpoint directory using model.save_pretrained(path) AND tokenizer.save_pretrained(path). Pass that exact path to scripts/eval_checkpoint.sh. A Lightning .ckpt is not a Hugging Face directory; explicitly convert/export it first. Evaluate completed snapshots, not files still being written. Sort steps numerically and retain exact task/metric/filter keys when plotting curves.
-- Model comparison: pin each model/tokenizer revision, tasks/datasets, prompt/chat template, few-shot count, seed, precision and backend. Read result JSON instead of inventing benchmark numbers or reconstructing repository names from filenames. Missing results remain missing. Report uncertainty and comparable configurations.
-- HF: choose hardware-compatible dtype, batch size, device; quantization requires compatible checkpoint/backend dependencies. vLLM is an optional separately pinned backend. Measure throughput and score equivalence; no fixed speedup is promised.
-- API adapters: discover the installed backend's arguments, endpoint/auth and retry contract; inspect a small sample before charging a full run.
-- Code tasks execute generated code: use an isolated runtime and the installed explicit confirmation flag. Never enable them just to list tasks.
-- Troubleshooting: lower batch size for OOM; investigate task version, answer extraction, tokenizer, chat template, seed and sample count for score discrepancies. Reducing few-shot or sample count changes the experiment. HELM, instruction judges, conversational evaluations and domain fixtures are different protocols, not interchangeable scores.

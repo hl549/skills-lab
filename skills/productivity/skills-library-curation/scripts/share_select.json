@@ -1,5 +1,5 @@
 {
-  "note": "分享站精选清单（20 个非通用自研技能）。收录标准：DOMAIN.md 8 个研究域内 + 非 agent 自带（.bundled_manifest 可查）+ 对同学有用或好玩。修改后运行 bash ~/skills_site/publish.sh 生效。",
+  "note": "分享站精选清单（20 个非通用自研技能）。收录标准：DOMAIN.md 8 个研究域内 + 非 agent 自带（.bundled_manifest 可查）+ 对同学有用或好玩。external 为外链推荐（第三方，不镜像内容）。修改后运行 bash ~/skills_site/publish.sh 生效。",
   "selected": [
     "literature-review-pipeline",
     "lit-fulltext-enrich-audit",
@@ -21,5 +21,61 @@
     "skills-library-curation",
     "scotland-yard-sim",
     "board-game-analysis"
+  ],
+  "external": [
+    {
+      "name": "Academic Research Skills",
+      "variant": "Claude Code · 5 skills",
+      "repo": "https://github.com/Imbad0202/academic-research-skills",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "author": "Cheng-I Wu (Imbad0202)",
+      "desc_zh": "学术研究与论文写作全流程技能系列：research → write → review → revise → finalize。5 个技能可单独使用，也可由 academic-pipeline 总控串联；触发词覆盖中/英/韩/西等多语言。",
+      "desc_en": "Full academic research & paper-writing skill series: research → write → review → revise → finalize. Five skills usable standalone or orchestrated by academic-pipeline; multilingual triggers (EN/ZH/KO/ES).",
+      "skills": [
+        {
+          "name": "academic-pipeline",
+          "desc_zh": "总控编排：10 阶段端到端工作流，含完整性检查与两轮评审",
+          "desc_en": "Orchestrator: 10-stage end-to-end workflow with integrity checks + two-stage review"
+        },
+        {
+          "name": "deep-research",
+          "desc_zh": "13-agent 深度研究，8 种模式（综述/系统评价/事实核查…）",
+          "desc_en": "13-agent deep research, 8 modes (lit-review, systematic review, fact-check…)"
+        },
+        {
+          "name": "sr-screener",
+          "desc_zh": "系统综述筛选：双盲+仲裁，PRISMA 计数，RIS/Zotero 对接",
+          "desc_en": "Systematic-review screening: double-blind + adjudication, PRISMA counts, RIS/Zotero"
+        },
+        {
+          "name": "academic-paper",
+          "desc_zh": "12-agent 论文写作，11 种模式（初稿/修订/回复审稿人…）",
+          "desc_en": "12-agent paper writing, 11 modes (drafting, revision, rebuttal…)"
+        },
+        {
+          "name": "academic-paper-reviewer",
+          "desc_zh": "5 席模拟评审团（期刊契合度+同行评审+魔鬼代言人）",
+          "desc_en": "5-seat simulated review panel (journal-fit + peer review + devil's advocate)"
+        }
+      ]
+    },
+    {
+      "name": "Academic Research Skills — Codex",
+      "variant": "Codex-native · suite",
+      "repo": "https://github.com/Imbad0202/academic-research-skills-codex",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "author": "Cheng-I Wu (Imbad0202)",
+      "desc_zh": "同系列的 Codex 原生版本：human-in-the-loop 学术研究套件，适合在 OpenAI Codex 中工作的同学。",
+      "desc_en": "Codex-native edition of the same series: human-in-the-loop academic research suite for OpenAI Codex users.",
+      "skills": [
+        {
+          "name": "academic-research-suite",
+          "desc_zh": "Codex 原生研究套件（human-in-the-loop）",
+          "desc_en": "Codex-native research suite (human-in-the-loop)"
+        }
+      ]
+    }
   ]
 }

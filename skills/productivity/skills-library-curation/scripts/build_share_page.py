@@ -315,6 +315,13 @@ def load_selected():
     data = json.loads(SELECT_FILE.read_text(encoding="utf-8"))
     return [n.strip() for n in data.get("selected", []) if n.strip()]
 
+def load_external():
+    """Third-party external recommendations (link-only cards, no mirroring)."""
+    if not SELECT_FILE.exists():
+        return []
+    data = json.loads(SELECT_FILE.read_text(encoding="utf-8"))
+    return data.get("external", []) or []
+
 # ---------------------------------------------------------------- page
 
 CSS = """
@@ -343,6 +350,10 @@ section { display:none; } section.on { display:block; }
 .card.clickable { cursor:pointer; transition:border-color .15s; }
 .card.clickable:hover { border-color:var(--acc); }
 .viewmore { color:var(--acc); font-size:12px; margin-top:8px; }
+.ovsec { margin:28px 0 12px; font-size:17px; }
+.tag.ext { border-color:var(--ok); color:var(--ok); }
+.extlist { margin:8px 0; padding-left:18px; font-size:12.5px; color:var(--mut); line-height:1.65; }
+.ext-card .viewmore a { color:var(--acc); }
 .tag { display:inline-block; font-size:11px; border-radius:6px; padding:2px 8px; margin:0 6px 6px 0; background:#243049; color:#a9c1ee; }
 .tag.dep { background:#1d3329; color:#7fd6a5; }
 .dom-sec { margin-bottom:26px; }
@@ -405,6 +416,13 @@ I18N_ZH = {
     "all_domains": "全部域",
     "all_categories": "全部类别",
     "ov_intro": "实验室 Hermes 技能库（全库 {total} 个，agent 自带技能不收录）中的 <b>精选 {n} 个非通用技能</b>：每个技能是一段可复用的操作规程（触发条件、步骤、坑、验证方法），覆盖 {d} 个研究工作流域。<b>点击任意技能卡片即可查看完整内容</b>；路由质量由 {b} 例 benchmark 持续回归验证（含真实历史请求）。",
+    "ov_skills_title": "精选技能 · 点击卡片看全文",
+    "ov_ext_title": "外部推荐 · 第三方开源项目",
+    "ov_ext_note": "外部推荐为第三方作者的开源项目：本站仅作导流、不镜像其内容；使用与再分发请遵守各自许可（当前为 CC BY-NC 4.0：需署名、非商业）。",
+    "ext_badge": "第三方",
+    "ext_author": "作者",
+    "ext_license": "许可",
+    "ext_view": "访问原仓库",
     "n_skills": "{n} 个技能",
     "dom_head": "{d} · {label}（{n}）",
     "cat_count": "{a} / {b} 个技能",
@@ -491,6 +509,13 @@ I18N_EN = {
     "all_domains": "All domains",
     "all_categories": "All categories",
     "ov_intro": "<b>{n} curated non-generic skills</b> selected from the lab's Hermes skills library ({total} skills in total; agent-bundled skills excluded). Each skill is a reusable operating procedure — trigger conditions, steps, pitfalls, verification — covering {d} research-workflow domains. <b>Click any card to read the full content</b>; routing quality is regression-verified by {b} benchmark cases built from real historical requests.",
+    "ov_skills_title": "Curated skills · click a card to read the full content",
+    "ov_ext_title": "External recommendations · third-party open source",
+    "ov_ext_note": "External entries are third-party open-source projects: this site links to them without mirroring content; comply with their licenses (currently CC BY-NC 4.0 — attribution required, non-commercial).",
+    "ext_badge": "Third-party",
+    "ext_author": "Author",
+    "ext_license": "License",
+    "ext_view": "View source repo",
     "n_skills": "{n} skills",
     "dom_head": "{d} · {label} ({n})",
     "cat_count": "{a} / {b} skills",
@@ -599,6 +624,21 @@ function renderOverview() {
     return `<div class="card"><h3>${esc(d)} · ${esc(domLabel(d))}</h3><p>${esc(fmt(L('n_skills'), {n}))}</p>
       <span class="tag">${esc((byDomain[d] || []).slice(0, 4).map(s => s.name).join(', '))}${n > 4 ? ' …' : ''}</span></div>`;
   }).join('');
+  document.getElementById('ovSkills').innerHTML = D.skills.map(cardHtml).join('');
+  renderExt();
+}
+function renderExt() {
+  const el = document.getElementById('ovExt');
+  if (!el) return;
+  const list = D.external || [];
+  el.innerHTML = list.map(x => `<div class="card ext-card">
+    <h3>${esc(x.name)} <span class="tag ext">${esc(L('ext_badge'))}</span></h3>
+    <p>${esc(LANG === 'en' ? (x.desc_en || '') : (x.desc_zh || ''))}</p>
+    ${x.variant ? `<div style="margin-bottom:6px"><span class="tag">${esc(x.variant)}</span></div>` : ''}
+    ${(x.skills || []).length ? `<ul class="extlist">${x.skills.map(s => `<li><b>${esc(s.name)}</b> — ${esc(LANG === 'en' ? (s.desc_en || '') : (s.desc_zh || ''))}</li>`).join('')}</ul>` : ''}
+    <div class="note">${esc(L('ext_author'))}: ${esc(x.author || '')} · ${esc(L('ext_license'))}: <a href="${esc(x.license_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(x.license || '')}</a></div>
+    <div class="viewmore"><a href="${esc(x.repo)}" target="_blank" rel="noopener noreferrer">${esc(L('ext_view'))} ↗</a></div>
+  </div>`).join('');
 }
 function renderDomains() {
   document.getElementById('domains').innerHTML = D.order.filter(d => byDomain[d]).map(d => `
@@ -728,6 +768,11 @@ TEMPLATE = """<!DOCTYPE html>
   <section id="overview" class="on">
     <p id="ovIntro"></p>
     <div class="grid" id="ovGrid"></div>
+    <h3 class="ovsec" data-i18n="ov_skills_title">精选技能 · 点击卡片看全文</h3>
+    <div class="grid" id="ovSkills"></div>
+    <h3 class="ovsec" data-i18n="ov_ext_title">外部推荐 · 第三方开源项目</h3>
+    <div class="grid" id="ovExt"></div>
+    <p class="note" data-i18n="ov_ext_note"></p>
   </section>
   <section id="domains"></section>
   <section id="catalog">
@@ -782,7 +827,7 @@ def _sub_guide(s, n_total, n_skills, n_domains, n_bench):
              .replace("__NBENCH__", str(n_bench))
              .replace("__ISSUES__", ISSUES_NEW))
 
-def build_html(skills, bench_date, bench_cases, mapped_missing, total_library=None):
+def build_html(skills, bench_date, bench_cases, mapped_missing, total_library=None, external=None):
     n_pass = sum(1 for c in bench_cases if c.get("ok")) if bench_cases else 0
     stats = {
         "skills": len(skills),
@@ -808,6 +853,7 @@ def build_html(skills, bench_date, bench_cases, mapped_missing, total_library=No
         "tagLabels": TAG_LABELS,
         "order": DOMAIN_ORDER,
         "i18n": ui,
+        "external": external or [],
     }
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
@@ -835,6 +881,7 @@ def main():
     skills, mapped_missing = load_catalog(domain_map)
     bench_date, bench_cases = load_bench()
     selected = load_selected()
+    external = load_external()
     if selected:
         by_name = {s["name"]: s for s in skills}
         curated = [by_name[n] for n in selected if n in by_name]
@@ -844,7 +891,8 @@ def main():
     else:
         curated = skills
     stats, mapped_missing = build_html(curated, bench_date, bench_cases,
-                                       mapped_missing, total_library=len(skills))
+                                       mapped_missing, total_library=len(skills),
+                                       external=external)
     print(f"wrote {OUT} ({OUT.stat().st_size:,} bytes)")
     print(f"curated={stats['skills']}/{stats['total_library']} bench={stats['bench_pass']}/{stats['bench_cases']}")
     if mapped_missing:

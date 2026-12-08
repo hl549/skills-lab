@@ -1,0 +1,517 @@
+{
+ "site": "https://hl549.github.io/skills-lab/",
+ "repo": "https://github.com/hl549/skills-lab",
+ "generated": "2026-12-08",
+ "license": "CC-BY-4.0 (see LICENSE in the repo)",
+ "note": "Curated skills are mirrored at skills/<category>/<name>/ in the repo (SKILL.md plus references/, scripts/, templates/).",
+ "third_party": "External recommendation entries are link-only and never mirrored; comply with their own licenses (CC BY-NC 4.0: attribution, non-commercial). Do not scrape or redistribute their content.",
+ "install": {
+  "script": "./install.sh list | ./install.sh --dest <hermes-skills-dir> <name>...",
+  "manual": "git clone the repo, then copy skills/<category>/<name>/ into your agent's skills root, preserving the category layout."
+ },
+ "skills": [
+  {
+   "name": "literature-review-pipeline",
+   "category": "research",
+   "domain": "lit",
+   "description": "Use when reviewing, auditing or enriching literature.",
+   "tags": [
+    "python",
+    "media",
+    "terminal",
+    "academic",
+    "office"
+   ],
+   "last_updated": "2026-12-06",
+   "words": 904,
+   "rel_path": "research/literature-review-pipeline/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/research/literature-review-pipeline/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/research/literature-review-pipeline/SKILL.md",
+   "triggers": [
+    "帮我系统梳理电解水气泡动力学 PIV 实验的文献，建一个文献池并筛出关键论文",
+    "我想做一个以这篇2003年文章为种子的文献整理，主题是simulation algorithms of bubbly flow，集中在近十年",
+    "有没有什么文章或者研究是关于羽毛球发力的力学模型的？场地中移动和击球的建模和统计呢？"
+   ],
+   "related": [
+    "openalex-bulk-retrieval",
+    "paper-close-reading",
+    "lit-fulltext-enrich-audit",
+    "artifact-review"
+   ],
+   "use_case_zh": "从一篇种子文献出发搭起 1300+ 候选文献的综述流水线:检索→打分→全文精读→证据分级汇总表,数周的筛选压缩到数小时",
+   "use_case_en": "Built a 1300+-paper review pipeline from a single seed: search, scoring, full-text reading and evidence-tiered synthesis — weeks of screening compressed into hours."
+  },
+  {
+   "name": "lit-fulltext-enrich-audit",
+   "category": "research",
+   "domain": "lit",
+   "description": "Use when a lit table needs full-text evidence.",
+   "tags": [
+    "cloudllm",
+    "python",
+    "media",
+    "academic",
+    "office"
+   ],
+   "last_updated": "2026-11-11",
+   "words": 531,
+   "rel_path": "research/lit-fulltext-enrich-audit/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/research/lit-fulltext-enrich-audit/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/research/lit-fulltext-enrich-audit/SKILL.md",
+   "triggers": [],
+   "related": [
+    "literature-review-pipeline",
+    "paper-close-reading"
+   ],
+   "use_case_zh": "为综述表中的关键论文回填全文证据,双模型审计定位并修复无出处的断言",
+   "use_case_en": "Backfills full-text evidence for key papers; dual-model audits catch and fix unsupported claims."
+  },
+  {
+   "name": "openalex-bulk-retrieval",
+   "category": "research",
+   "domain": "lit",
+   "description": "Fetch papers from OpenAlex/S2 without API keys.",
+   "tags": [
+    "media",
+    "academic"
+   ],
+   "last_updated": "2026-11-23",
+   "words": 536,
+   "rel_path": "research/openalex-bulk-retrieval/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/research/openalex-bulk-retrieval/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/research/openalex-bulk-retrieval/SKILL.md",
+   "triggers": [
+    "不用 API key，从 OpenAlex 批量抓取某个主题近十年的论文",
+    "有没有什么文章或者研究是关于羽毛球发力的力学模型的？场地中移动和击球的建模和统计呢？"
+   ],
+   "related": [
+    "literature-review-pipeline"
+   ],
+   "use_case_zh": "无 API key 也从 OpenAlex/S2 批量拉取数千篇文献,构建主题文献池",
+   "use_case_en": "Bulk-fetches thousands of papers from OpenAlex/S2 without API keys."
+  },
+  {
+   "name": "paper-close-reading",
+   "category": "research",
+   "domain": "lit",
+   "description": "Use when closely analyzing one research paper.",
+   "tags": [
+    "python",
+    "media",
+    "academic",
+    "messaging"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 644,
+   "rel_path": "research/paper-close-reading/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/research/paper-close-reading/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/research/paper-close-reading/SKILL.md",
+   "triggers": [
+    "精读这篇论文，把方法、假设和证据逐条拆开"
+   ],
+   "related": [
+    "literature-review-pipeline",
+    "lit-fulltext-enrich-audit"
+   ],
+   "use_case_zh": "单篇论文精读:方法、公式、数据逐点核对,输出结构化精读笔记",
+   "use_case_en": "Close-reads one paper: methods, equations and data point by point into structured notes."
+  },
+  {
+   "name": "bubble-plume-sim",
+   "category": "research",
+   "domain": "sim",
+   "description": "Use when running or estimating bubble-plume simulations.",
+   "tags": [
+    "matlab"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 348,
+   "rel_path": "research/bubble-plume-sim/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/research/bubble-plume-sim/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/research/bubble-plume-sim/SKILL.md",
+   "triggers": [
+    "跑一个水中气泡羽流的模拟，估计一下羽流上升速度",
+    "我想重新跑一下气泡羽流的CFD算例，高度80cm宽度60cm，气泡源宽度1mm，slip speed可变"
+   ],
+   "related": [
+    "monte-carlo-verification",
+    "scientific-figures"
+   ],
+   "use_case_zh": "运行并校验气泡羽流模拟,数值结果与理论对照",
+   "use_case_en": "Runs bubble-plume simulations and validates them against theory."
+  },
+  {
+   "name": "monte-carlo-verification",
+   "category": "research",
+   "domain": "sim",
+   "description": "Use when verifying expected-value claims via simulation.",
+   "tags": [
+    "python",
+    "sci",
+    "terminal"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 334,
+   "rel_path": "research/monte-carlo-verification/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/research/monte-carlo-verification/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/research/monte-carlo-verification/SKILL.md",
+   "triggers": [
+    "用蒙特卡洛模拟验证一下这个期望值的说法对不对"
+   ],
+   "related": [
+    "bubble-plume-sim"
+   ],
+   "use_case_zh": "用模拟验证期望值类结论,避免拍脑袋算错",
+   "use_case_en": "Verifies expected-value claims by simulation instead of back-of-envelope math."
+  },
+  {
+   "name": "scientific-figures",
+   "category": "creative",
+   "domain": "fig",
+   "description": "Use when creating or checking scientific figures.",
+   "tags": [
+    "python",
+    "sci",
+    "messaging"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 385,
+   "rel_path": "creative/scientific-figures/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/creative/scientific-figures/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/creative/scientific-figures/SKILL.md",
+   "triggers": [
+    "画一张出版级的 PIV 速度场图，16:9 比例"
+   ],
+   "related": [
+    "artifact-review",
+    "xlsx-workflows"
+   ],
+   "use_case_zh": "产出 PPT 级出版图(16:9、字号规范),配自动 QA 脚本防标题碰撞",
+   "use_case_en": "Publication-scale figures (16:9, font-size rules) with an automated QA script."
+  },
+  {
+   "name": "artifact-review",
+   "category": "productivity",
+   "domain": "fig",
+   "description": "Use when auditing facts or visuals in a deliverable.",
+   "tags": [
+    "python",
+    "media",
+    "office"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 559,
+   "rel_path": "productivity/artifact-review/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/productivity/artifact-review/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/productivity/artifact-review/SKILL.md",
+   "triggers": [
+    "帮我检查这份报告里的图表和数据有没有问题"
+   ],
+   "related": [
+    "scientific-figures",
+    "cjk-pdf-reports",
+    "presentation-workflows"
+   ],
+   "use_case_zh": "报告/图表/PPT 事实核查:双门禁 fail-closed 审查,文本层为准",
+   "use_case_en": "Fact-audits reports and decks: fail-closed dual gates with the text layer as truth."
+  },
+  {
+   "name": "xlsx-workflows",
+   "category": "productivity",
+   "domain": "fig",
+   "description": "Use when creating, editing or checking Excel workbooks.",
+   "tags": [
+    "python",
+    "media",
+    "office"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 604,
+   "rel_path": "productivity/xlsx-workflows/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/productivity/xlsx-workflows/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/productivity/xlsx-workflows/SKILL.md",
+   "triggers": [
+    "在保持原有主题色和字体不变的情况下修改这个 Excel 表格"
+   ],
+   "related": [
+    "artifact-review",
+    "cjk-pdf-reports"
+   ],
+   "use_case_zh": "Excel 读写 1:1 保留原主题与字体,超链接可点,重开校验行数",
+   "use_case_en": "Excel edits that preserve original themes and fonts; links stay clickable; reopen-verified."
+  },
+  {
+   "name": "cjk-pdf-reports",
+   "category": "productivity",
+   "domain": "write",
+   "description": "Use when creating Chinese or bilingual PDF reports.",
+   "tags": [
+    "python",
+    "sci",
+    "media"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 417,
+   "rel_path": "productivity/cjk-pdf-reports/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/productivity/cjk-pdf-reports/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/productivity/cjk-pdf-reports/SKILL.md",
+   "triggers": [
+    "生成一份中英双语的 PDF 实验报告"
+   ],
+   "related": [
+    "artifact-review",
+    "scientific-figures"
+   ],
+   "use_case_zh": "中文/双语 PDF 报告排版,处理 CJK 字体嵌入",
+   "use_case_en": "Typesets Chinese/bilingual PDF reports with proper CJK font embedding."
+  },
+  {
+   "name": "presentation-workflows",
+   "category": "productivity",
+   "domain": "write",
+   "description": "Use when building, editing or reconstructing slide decks.",
+   "tags": [
+    "python",
+    "media",
+    "office"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 528,
+   "rel_path": "productivity/presentation-workflows/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/productivity/presentation-workflows/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/productivity/presentation-workflows/SKILL.md",
+   "triggers": [
+    "把这几组数据做成一套幻灯片",
+    "下周给组里同学讲一下AI的进展和如何在科研中使用AI，做一个二十分钟左右的讲座",
+    "两页放这么多内容有点拥挤，扩充到六页以上，先讲agent工作流程，再分开讲architecture每个部分"
+   ],
+   "related": [
+    "artifact-review",
+    "cjk-pdf-reports"
+   ],
+   "use_case_zh": "从零重建或改造幻灯片,并做成品 QA",
+   "use_case_en": "Rebuilds slide decks from scratch or existing material, with finished-deck QA."
+  },
+  {
+   "name": "lab-equipment-procurement",
+   "category": "productivity",
+   "domain": "procure",
+   "description": "Use when comparing laboratory equipment purchases.",
+   "tags": [
+    "messaging"
+   ],
+   "last_updated": "2026-12-07",
+   "words": 669,
+   "rel_path": "productivity/lab-equipment-procurement/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/productivity/lab-equipment-procurement/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/productivity/lab-equipment-procurement/SKILL.md",
+   "triggers": [
+    "比较两家供应商的高速相机报价，给我一个采购建议",
+    "想要一个500-1000fps的相机，保证帧率的同时曝光时间可调，分辨率最好2k，大概什么价格？",
+    "老师让我在Stemmer Imaging上找一个符合实验的相机，给我一个这个网站上能买到的相机总结"
+   ],
+   "related": [
+    "retail-price-lookup"
+   ],
+   "use_case_zh": "对比实验室设备报价:阶梯价、交期、保修条款并排比较",
+   "use_case_en": "Compares lab-equipment quotes: tiered pricing, lead times, warranty terms side by side."
+  },
+  {
+   "name": "retail-price-lookup",
+   "category": "productivity",
+   "domain": "procure",
+   "description": "Use when checking a live price for an item or flight.",
+   "tags": [
+    "github",
+    "python",
+    "terminal"
+   ],
+   "last_updated": "2026-12-06",
+   "words": 316,
+   "rel_path": "productivity/retail-price-lookup/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/productivity/retail-price-lookup/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/productivity/retail-price-lookup/SKILL.md",
+   "triggers": [
+    "查一下这个型号相机现在英国供应商的零售价",
+    "想要一个500-1000fps的相机，保证帧率的同时曝光时间可调，分辨率最好2k，大概什么价格？",
+    "搜一下英国直飞中国的机票价格，十二月八号以后出发，一月初回英国"
+   ],
+   "related": [
+    "lab-equipment-procurement",
+    "delivery-bundle"
+   ],
+   "use_case_zh": "查商品/航班实时价格,多来源交叉验证",
+   "use_case_en": "Checks live prices for items and flights, cross-validating sources."
+  },
+  {
+   "name": "delivery-bundle",
+   "category": "productivity",
+   "domain": "deliver",
+   "description": "Use when bundling or transferring finished outputs.",
+   "tags": [
+    "terminal"
+   ],
+   "last_updated": "2026-12-06",
+   "words": 472,
+   "rel_path": "productivity/delivery-bundle/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/productivity/delivery-bundle/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/productivity/delivery-bundle/SKILL.md",
+   "triggers": [
+    "整理一批成品文件准备传给别人",
+    "把已经完成的视频和图片数据整理在一个地址里，通过ssh传到我自己的电脑，原始数据不用传",
+    "成品文件整理好之后，我在别的电脑上怎么用ssh拉取？给我一条指令"
+   ],
+   "related": [
+    "wechat-delivery",
+    "cjk-pdf-reports"
+   ],
+   "use_case_zh": "把成品打包跨设备传输,附校验与说明",
+   "use_case_en": "Bundles finished outputs for transfer with verification and docs."
+  },
+  {
+   "name": "wechat-delivery",
+   "category": "social-media",
+   "domain": "deliver",
+   "description": "Use when preparing WeChat batches or fixing failed sends.",
+   "tags": [
+    "python",
+    "media",
+    "messaging"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 530,
+   "rel_path": "social-media/wechat-delivery/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/social-media/wechat-delivery/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/social-media/wechat-delivery/SKILL.md",
+   "triggers": [
+    "把做好的图和报告发到我微信"
+   ],
+   "related": [
+    "delivery-bundle",
+    "hermes-messaging-gateway"
+   ],
+   "use_case_zh": "绕过微信长文截断与限流:长报告转文件附件、消息合并、媒体投递降级链",
+   "use_case_en": "Works around WeChat truncation and rate limits: file-first reports, batched messages, media fallbacks."
+  },
+  {
+   "name": "hermes-messaging-gateway",
+   "category": "autonomous-ai-agents",
+   "domain": "platform",
+   "description": "Use when configuring Hermes messaging gateways.",
+   "tags": [
+    "python",
+    "messaging"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 327,
+   "rel_path": "autonomous-ai-agents/hermes-messaging-gateway/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/autonomous-ai-agents/hermes-messaging-gateway/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/autonomous-ai-agents/hermes-messaging-gateway/SKILL.md",
+   "triggers": [],
+   "related": [
+    "hermes-model-routing",
+    "wechat-delivery"
+   ],
+   "use_case_zh": "搭建与排障消息网关(微信/WhatsApp/QQ):配对、限流、断线自愈",
+   "use_case_en": "Sets up and debugs messaging gateways (WeChat/WhatsApp/QQ): pairing, rate limits, disconnect recovery."
+  },
+  {
+   "name": "hermes-model-routing",
+   "category": "autonomous-ai-agents",
+   "domain": "platform",
+   "description": "Use when inspecting or changing Hermes model routing.",
+   "tags": [],
+   "last_updated": "2026-10-28",
+   "words": 262,
+   "rel_path": "autonomous-ai-agents/hermes-model-routing/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/autonomous-ai-agents/hermes-model-routing/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/autonomous-ai-agents/hermes-model-routing/SKILL.md",
+   "triggers": [
+    "Hermes 的模型路由怎么改配置"
+   ],
+   "related": [
+    "hermes-messaging-gateway"
+   ],
+   "use_case_zh": "检查与修改模型路由:本地 vLLM 与云端模型分工、回退链",
+   "use_case_en": "Inspects and changes model routing: local vLLM vs cloud split, fallback chains."
+  },
+  {
+   "name": "skills-library-curation",
+   "category": "productivity",
+   "domain": "platform",
+   "description": "Use when restructuring the Hermes skills library.",
+   "tags": [
+    "vllm",
+    "cloudllm",
+    "github",
+    "terminal",
+    "messaging"
+   ],
+   "last_updated": "2026-12-07",
+   "words": 1629,
+   "rel_path": "productivity/skills-library-curation/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/productivity/skills-library-curation/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/productivity/skills-library-curation/SKILL.md",
+   "triggers": [
+    "重新审计 skills 库，合并重复的技能",
+    "现在这个机器里有多少个skills呢？给一个结构化的列表",
+    "能不能让Codex审核一下这些skills写个报告，然后做skills的合并、删减和经验总结"
+   ],
+   "related": [
+    "hermes-model-routing"
+   ],
+   "use_case_zh": "审计并重构 117 技能库至 99 个:合并、修剪、两轮独立复审、54 例路由基准",
+   "use_case_en": "Audited and restructured a 117-skill library to 99 with two independent review rounds and a 54-case routing bench."
+  },
+  {
+   "name": "scotland-yard-sim",
+   "category": "research",
+   "domain": "games",
+   "description": "Use when operating a Scotland Yard simulator.",
+   "tags": [
+    "python",
+    "sci",
+    "media",
+    "terminal"
+   ],
+   "last_updated": "2026-12-07",
+   "words": 316,
+   "rel_path": "research/scotland-yard-sim/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/research/scotland-yard-sim/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/research/scotland-yard-sim/SKILL.md",
+   "triggers": [
+    "开一局苏格兰场风格的警匪追踪推理游戏"
+   ],
+   "related": [
+    "board-game-analysis"
+   ],
+   "use_case_zh": "构建苏格兰场桌游 AI 并模拟完整对局",
+   "use_case_en": "Builds a Scotland Yard game AI and simulates full matches."
+  },
+  {
+   "name": "board-game-analysis",
+   "category": "research",
+   "domain": "games",
+   "description": "Use when analyzing game odds or building game AI.",
+   "tags": [
+    "python"
+   ],
+   "last_updated": "2026-10-28",
+   "words": 532,
+   "rel_path": "research/board-game-analysis/SKILL.md",
+   "blob_url": "https://github.com/hl549/skills-lab/blob/main/skills/research/board-game-analysis/SKILL.md",
+   "raw_url": "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/research/board-game-analysis/SKILL.md",
+   "triggers": [
+    "评估一下这个棋盘局面的走法，用蒙特卡洛树搜索",
+    "炸金花这六种牌型的概率分别是多少？",
+    "帮我分析一下每一轮的期望收入，以及每轮游戏在第几次行动后结束的概率分布"
+   ],
+   "related": [
+    "scotland-yard-sim",
+    "monte-carlo-verification"
+   ],
+   "use_case_zh": "分析桌游局势与赔率,构建博弈 AI(MCTS 等)",
+   "use_case_en": "Analyzes board-game odds and builds game AI (MCTS and friends)."
+  }
+ ]
+}

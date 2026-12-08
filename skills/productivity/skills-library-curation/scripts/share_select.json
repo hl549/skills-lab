@@ -77,5 +77,166 @@
         }
       ]
     }
-  ]
+  ],
+  "related": {
+    "literature-review-pipeline": [
+      "openalex-bulk-retrieval",
+      "paper-close-reading",
+      "lit-fulltext-enrich-audit",
+      "artifact-review"
+    ],
+    "lit-fulltext-enrich-audit": [
+      "literature-review-pipeline",
+      "paper-close-reading"
+    ],
+    "openalex-bulk-retrieval": [
+      "literature-review-pipeline"
+    ],
+    "paper-close-reading": [
+      "literature-review-pipeline",
+      "lit-fulltext-enrich-audit"
+    ],
+    "scientific-figures": [
+      "artifact-review",
+      "xlsx-workflows"
+    ],
+    "artifact-review": [
+      "scientific-figures",
+      "cjk-pdf-reports",
+      "presentation-workflows"
+    ],
+    "xlsx-workflows": [
+      "artifact-review",
+      "cjk-pdf-reports"
+    ],
+    "cjk-pdf-reports": [
+      "artifact-review",
+      "scientific-figures"
+    ],
+    "presentation-workflows": [
+      "artifact-review",
+      "cjk-pdf-reports"
+    ],
+    "bubble-plume-sim": [
+      "monte-carlo-verification",
+      "scientific-figures"
+    ],
+    "monte-carlo-verification": [
+      "bubble-plume-sim"
+    ],
+    "lab-equipment-procurement": [
+      "retail-price-lookup"
+    ],
+    "retail-price-lookup": [
+      "lab-equipment-procurement",
+      "delivery-bundle"
+    ],
+    "delivery-bundle": [
+      "wechat-delivery",
+      "cjk-pdf-reports"
+    ],
+    "wechat-delivery": [
+      "delivery-bundle",
+      "hermes-messaging-gateway"
+    ],
+    "hermes-messaging-gateway": [
+      "hermes-model-routing",
+      "wechat-delivery"
+    ],
+    "hermes-model-routing": [
+      "hermes-messaging-gateway"
+    ],
+    "skills-library-curation": [
+      "hermes-model-routing"
+    ],
+    "scotland-yard-sim": [
+      "board-game-analysis"
+    ],
+    "board-game-analysis": [
+      "scotland-yard-sim",
+      "monte-carlo-verification"
+    ]
+  },
+  "use_case": {
+    "literature-review-pipeline": {
+      "zh": "从一篇种子文献出发搭起 1300+ 候选文献的综述流水线:检索→打分→全文精读→证据分级汇总表,数周的筛选压缩到数小时",
+      "en": "Built a 1300+-paper review pipeline from a single seed: search, scoring, full-text reading and evidence-tiered synthesis — weeks of screening compressed into hours."
+    },
+    "lit-fulltext-enrich-audit": {
+      "zh": "为综述表中的关键论文回填全文证据,双模型审计定位并修复无出处的断言",
+      "en": "Backfills full-text evidence for key papers; dual-model audits catch and fix unsupported claims."
+    },
+    "openalex-bulk-retrieval": {
+      "zh": "无 API key 也从 OpenAlex/S2 批量拉取数千篇文献,构建主题文献池",
+      "en": "Bulk-fetches thousands of papers from OpenAlex/S2 without API keys."
+    },
+    "paper-close-reading": {
+      "zh": "单篇论文精读:方法、公式、数据逐点核对,输出结构化精读笔记",
+      "en": "Close-reads one paper: methods, equations and data point by point into structured notes."
+    },
+    "bubble-plume-sim": {
+      "zh": "运行并校验气泡羽流模拟,数值结果与理论对照",
+      "en": "Runs bubble-plume simulations and validates them against theory."
+    },
+    "monte-carlo-verification": {
+      "zh": "用模拟验证期望值类结论,避免拍脑袋算错",
+      "en": "Verifies expected-value claims by simulation instead of back-of-envelope math."
+    },
+    "scientific-figures": {
+      "zh": "产出 PPT 级出版图(16:9、字号规范),配自动 QA 脚本防标题碰撞",
+      "en": "Publication-scale figures (16:9, font-size rules) with an automated QA script."
+    },
+    "artifact-review": {
+      "zh": "报告/图表/PPT 事实核查:双门禁 fail-closed 审查,文本层为准",
+      "en": "Fact-audits reports and decks: fail-closed dual gates with the text layer as truth."
+    },
+    "xlsx-workflows": {
+      "zh": "Excel 读写 1:1 保留原主题与字体,超链接可点,重开校验行数",
+      "en": "Excel edits that preserve original themes and fonts; links stay clickable; reopen-verified."
+    },
+    "cjk-pdf-reports": {
+      "zh": "中文/双语 PDF 报告排版,处理 CJK 字体嵌入",
+      "en": "Typesets Chinese/bilingual PDF reports with proper CJK font embedding."
+    },
+    "presentation-workflows": {
+      "zh": "从零重建或改造幻灯片,并做成品 QA",
+      "en": "Rebuilds slide decks from scratch or existing material, with finished-deck QA."
+    },
+    "lab-equipment-procurement": {
+      "zh": "对比实验室设备报价:阶梯价、交期、保修条款并排比较",
+      "en": "Compares lab-equipment quotes: tiered pricing, lead times, warranty terms side by side."
+    },
+    "retail-price-lookup": {
+      "zh": "查商品/航班实时价格,多来源交叉验证",
+      "en": "Checks live prices for items and flights, cross-validating sources."
+    },
+    "delivery-bundle": {
+      "zh": "把成品打包跨设备传输,附校验与说明",
+      "en": "Bundles finished outputs for transfer with verification and docs."
+    },
+    "wechat-delivery": {
+      "zh": "绕过微信长文截断与限流:长报告转文件附件、消息合并、媒体投递降级链",
+      "en": "Works around WeChat truncation and rate limits: file-first reports, batched messages, media fallbacks."
+    },
+    "hermes-messaging-gateway": {
+      "zh": "搭建与排障消息网关(微信/WhatsApp/QQ):配对、限流、断线自愈",
+      "en": "Sets up and debugs messaging gateways (WeChat/WhatsApp/QQ): pairing, rate limits, disconnect recovery."
+    },
+    "hermes-model-routing": {
+      "zh": "检查与修改模型路由:本地 vLLM 与云端模型分工、回退链",
+      "en": "Inspects and changes model routing: local vLLM vs cloud split, fallback chains."
+    },
+    "skills-library-curation": {
+      "zh": "审计并重构 117 技能库至 99 个:合并、修剪、两轮独立复审、54 例路由基准",
+      "en": "Audited and restructured a 117-skill library to 99 with two independent review rounds and a 54-case routing bench."
+    },
+    "scotland-yard-sim": {
+      "zh": "构建苏格兰场桌游 AI 并模拟完整对局",
+      "en": "Builds a Scotland Yard game AI and simulates full matches."
+    },
+    "board-game-analysis": {
+      "zh": "分析桌游局势与赔率,构建博弈 AI(MCTS 等)",
+      "en": "Analyzes board-game odds and builds game AI (MCTS and friends)."
+    }
+  }
 }

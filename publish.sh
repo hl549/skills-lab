@@ -7,9 +7,10 @@ SITE="$HOME/skills_site"
 SKILLS="$HOME/.hermes/profiles/trade/skills"
 SCRIPTS="$SKILLS/productivity/skills-library-curation/scripts"
 
-# 1. 重建单文件分享页（只收录 share_select.json 里的精选技能）
+# 1. 重建单文件分享页 + 机器可读索引（只收录 share_select.json 里的精选技能）
 python3 "$SCRIPTS/build_share_page.py"
 cp "$HOME/skills_audit/skills_library_share.html" "$SITE/index.html"
+cp "$HOME/skills_audit/skills_library_index.json" "$SITE/skills.json"
 
 # 2. 重建精选镜像（只复制入选技能目录，保留 category/name 结构）
 rm -rf "$SITE/skills"

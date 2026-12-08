@@ -79,18 +79,37 @@ def resolve_seed(s):
         if m:
             d = work_detail(m.group(1))
             return m.group(1), clean(d.get("display_name")) or "(untitled)"
-    # DOI (with or without scheme) or arXiv id -> resolve via doi filter / search
+    # DOI (with or without scheme) or arXiv id -> resolve via doi filter / search.
+    # Transient API failures (429/5xx/transport) must NOT be reported as
+    # "cannot resolve seed": the seed may be fine, the API is just busy.
     from records import norm_doi
     cand = norm_doi(s)
-    try:
-        d = get_json("https://api.openalex.org/works?filter=doi:" +
-                     urllib.parse.quote(cand, safe="") + "&per-page=1")
-        if d["results"]:
+
+    def _transient(e):
+        m = str(e)
+        return any(k in m for k in ("429", "Rate limited", "transport error",
+                                    "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504"))
+
+    # direct single-work endpoint first (cheapest); filter-search as fallback
+    for url in ("https://api.openalex.org/works/doi:" + urllib.parse.quote(cand, safe=""),
+                "https://api.openalex.org/works?filter=doi:" + urllib.parse.quote(cand, safe="")
+                + "&per-page=1"):
+        try:
+            d = get_json(url)
+        except RuntimeError as e:
+            if _transient(e):
+                raise SystemExit(f"OpenAlex unavailable ({e}); seed NOT rejected, "
+                                 f"retry later: {s!r}") from None
+            continue  # e.g. HTTP 404: no record via this endpoint; try the next one
+        if "results" in d:
+            if not d["results"]:
+                continue
             r0 = d["results"][0]
-            if norm_doi(r0.get("doi")) != cand: raise ValueError("seed DOI mismatch")
-            return r0["id"].split("/")[-1], clean(r0.get("display_name")) or "(untitled)"
-    except Exception:  # noqa: BLE001 - not a DOI, fall through to arXiv search
-        pass
+        else:
+            r0 = d  # direct work endpoint returns the record itself
+        if norm_doi(r0.get("doi")) != cand:
+            raise ValueError(f"seed DOI mismatch: {r0.get('doi')!r} != {cand!r}")
+        return r0["id"].split("/")[-1], clean(r0.get("display_name") or r0.get("title")) or "(untitled)"
     if re.fullmatch(r"\d{4}\.\d{4,5}(v\d+)?", cand):
         q = ("https://api.openalex.org/works?filter=locations.landing_page_url:"
              + urllib.parse.quote(f"https://arxiv.org/abs/{cand.split('v')[0]}", safe="")
@@ -163,7 +182,23 @@ def main():
     found = {}          # wid -> candidate
     frontier = []
     for s in args.seed:
-        wid, title = resolve_seed(s)
+        wid = title = None
+        msg = ""
+        for attempt in range(3):   # transient 429s: per-seed backoff, then skip
+            try:
+                wid, title = resolve_seed(s)
+                break
+            except (SystemExit, ValueError) as e:
+                msg = str(e)
+                if "retry later" in msg and attempt < 2:
+                    time.sleep(90 * (attempt + 1))  # 90s -> 180s backoff
+                    continue
+                break
+        if wid is None:
+            # keep the seed visible in errors (exit 2) instead of dropping it silently
+            errors.append({"stage": "resolve_seed", "seed": s, "error": msg})
+            print(f"SEED-FAIL {s}: {msg}", file=sys.stderr)
+            continue
         print(f"SEED  {wid}  {title[:70]}")
         w = work_detail(wid)
         seen.add(wid)
@@ -182,25 +217,28 @@ def main():
                 # bulk citing query, most recent first
                 url = ("https://api.openalex.org/works?filter=cites:" + parent_wid
                        + f"&sort=publication_date:desc&per-page={args.cites_per_seed}")
+                d = None
                 try:
                     d = get_json(url)
                 except Exception as e:  # noqa: BLE001
                     errors.append({"stage":"cites","id":parent_wid,"error":str(e)})
                     print(f"  cites query failed for {parent_wid}: {e}", file=sys.stderr)
-                    continue
-                n = 0
-                for x in d["results"]:
-                    yr = (x.get("publication_date") or "")[:4]
-                    if yr and int(yr) < cites_since:
-                        break                      # sorted desc -> can stop early
-                    w2 = x["id"].split("/")[-1]
-                    via = parent_via + ["cites", w2]
-                    if w2 not in seen:
-                        seen.add(w2)
-                        found[w2] = work_to_candidate(x, [parent_wid, "cites"] if depth == 1 else via, depth)
-                        new_frontier.append((w2, via))
-                        n += 1
-                print(f"  cites<- {parent_wid}: fetched, +{n} new (since {cites_since})")
+                # NOTE: no `continue` here - a failed cites query must still
+                # fall through to the refs branch below (backward snowball).
+                if d is not None:
+                    n = 0
+                    for x in d["results"]:
+                        yr = (x.get("publication_date") or "")[:4]
+                        if yr and int(yr) < cites_since:
+                            break                      # sorted desc -> can stop early
+                        w2 = x["id"].split("/")[-1]
+                        via = parent_via + ["cites", w2]
+                        if w2 not in seen:
+                            seen.add(w2)
+                            found[w2] = work_to_candidate(x, [parent_wid, "cites"] if depth == 1 else via, depth)
+                            new_frontier.append((w2, via))
+                            n += 1
+                    print(f"  cites<- {parent_wid}: fetched, +{n} new (since {cites_since})")
             if "refs" in dirs and depth <= args.refs_max_depth:
                 # detail gives referenced_works as bare URLs; resolve individually
                 try:

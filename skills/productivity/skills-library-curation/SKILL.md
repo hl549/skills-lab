@@ -111,8 +111,7 @@ defects → widen the case's expect list with a dated note (same policy as
 #40/#45). Observed after installing 5 ARS skills (pool 103→109): run1
 51/54 (#37/#44/#53 fail), run2 52/54 (#37/#38 fail) — #44/#53 wobbled back;
 #37 (badminton paper-finding → deep-research) and #38 (Codex/deepseek list
-review → external-audit-rounds) are genuine ambiguities, expect updates
-pending re-run. Long foreground commands inside execute_code can trip the
+review → external-audit-rounds) are genuine ambiguities — expect updates applied 2026-12-07 (run3 = 54/54). Long foreground commands inside execute_code can trip the
 approval-gate timeout — run benches via background terminal instead.
 
 ## Share site

@@ -25,7 +25,9 @@ from pathlib import Path
 ROOT = Path.home() / ".hermes/profiles/trade/skills"
 AUDIT = Path.home() / "skills_audit"
 OUT = AUDIT / "skills_library_share.html"
+OUT_JSON = AUDIT / "skills_library_index.json"
 REPO_BLOB = "https://github.com/hl549/skills-lab/blob/main/skills/"
+REPO_RAW = "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/"
 ISSUES_NEW = "https://github.com/hl549/skills-lab/issues/new/choose"
 REPO_URL = "https://github.com/hl549/skills-lab"
 SELECT_FILE = Path(__file__).resolve().parent / "share_select.json"
@@ -322,6 +324,74 @@ def load_external():
     data = json.loads(SELECT_FILE.read_text(encoding="utf-8"))
     return data.get("external", []) or []
 
+def load_curation_meta():
+    """(related map, use_case map) curated in share_select.json."""
+    if not SELECT_FILE.exists():
+        return {}, {}
+    data = json.loads(SELECT_FILE.read_text(encoding="utf-8"))
+    return data.get("related") or {}, data.get("use_case") or {}
+
+def enrich_curated(curated, bench_cases, selected):
+    """Attach per-skill machine/human extras: raw URL + text, bench triggers,
+    related links, use cases. raw_md is embedded only in curated mode (size)."""
+    related_map, usecase_map = load_curation_meta()
+    names = {s["name"] for s in curated}
+    cases = bench_cases or []
+    for s in curated:
+        s["raw"] = REPO_RAW + s["rel_path"]
+        if selected:
+            try:
+                s["raw_md"] = (ROOT / s["rel_path"]).read_text(
+                    encoding="utf-8", errors="replace")
+            except OSError:
+                pass
+        rel = related_map.get(s["name"]) or []
+        s["related"] = [r for r in rel if r in names and r != s["name"]]
+        uc = usecase_map.get(s["name"]) or {}
+        if isinstance(uc, dict):
+            s["use_case_zh"], s["use_case_en"] = uc.get("zh", ""), uc.get("en", "")
+        else:
+            s["use_case_zh"], s["use_case_en"] = str(uc), ""
+        s["triggers"] = [c.get("query") for c in cases
+                         if s["name"] in (c.get("expect") or []) and c.get("query")][:3]
+
+def build_index(curated, stats):
+    """Machine-readable skills.json index (publish.sh copies it to the site root)."""
+    idx = {
+        "site": "https://hl549.github.io/skills-lab/",
+        "repo": REPO_URL,
+        "generated": stats["generated"],
+        "license": "CC-BY-4.0 (see LICENSE in the repo)",
+        "note": ("Curated skills are mirrored at skills/<category>/<name>/ in the repo "
+                 "(SKILL.md plus references/, scripts/, templates/)."),
+        "third_party": ("External recommendation entries are link-only and never mirrored; "
+                        "comply with their own licenses (CC BY-NC 4.0: attribution, "
+                        "non-commercial). Do not scrape or redistribute their content."),
+        "install": {
+            "script": "./install.sh list | ./install.sh --dest <hermes-skills-dir> <name>...",
+            "manual": ("git clone the repo, then copy skills/<category>/<name>/ into your "
+                      "agent's skills root, preserving the category layout."),
+        },
+        "skills": [{
+            "name": s["name"],
+            "category": s["category"],
+            "domain": s["domain"],
+            "description": s["description"],
+            "tags": s.get("tags") or [],
+            "last_updated": s.get("mtime"),
+            "words": s.get("words"),
+            "rel_path": s["rel_path"],
+            "blob_url": s["blob"],
+            "raw_url": s.get("raw"),
+            "triggers": s.get("triggers") or [],
+            "related": s.get("related") or [],
+            "use_case_zh": s.get("use_case_zh", ""),
+            "use_case_en": s.get("use_case_en", ""),
+        } for s in curated],
+    }
+    OUT_JSON.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
+    return OUT_JSON
+
 # ---------------------------------------------------------------- page
 
 CSS = """
@@ -392,6 +462,19 @@ a { color:var(--acc); }
 .mdesc { color:var(--ink); background:#243049; border-radius:8px; padding:10px 12px; }
 .tblwrap { overflow-x:auto; }
 #mFoot { margin-top:14px; border-top:1px solid var(--line); padding-top:10px; }
+.mcase { background:#1d2a3d; border-left:3px solid var(--ok); padding:8px 12px; border-radius:8px; font-size:13px; margin:10px 0; }
+.mtrig { margin:10px 0; font-size:13px; }
+.mtrig ul { margin:6px 0 0; padding-left:20px; color:var(--mut); line-height:1.6; }
+.mrel { margin:10px 0; font-size:13px; }
+.tag.rel { background:#2a2440; color:#c3b2f0; cursor:pointer; }
+.tag.rel:hover { border-color:var(--acc); }
+.tag.depclick { cursor:pointer; }
+.tag.depclick:hover { border-color:var(--acc); }
+.mrow { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 4px; }
+.btn2 { background:var(--card); border:1px solid var(--acc); color:var(--acc); border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; }
+.btn2:hover { background:var(--acc); color:#fff; }
+.minstall { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; font-size:13px; }
+.minstall pre { margin:6px 0; font-size:12px; }
 .guide-card { margin-bottom:14px; }
 .guide-card h3 { margin-top:0; }
 """
@@ -437,6 +520,18 @@ I18N_ZH = {
     "modal_desc": "描述：",
     "modal_foot": "本技能为指令/SOP 文档，不绑定特定 LLM，任何 Hermes 会话配置的模型均可加载执行，也可人工阅读后用于任何 AI 助手。",
     "modal_github": "在 GitHub 查看原文件 ↗",
+    "modal_raw_link": "Raw .md ↗",
+    "modal_usecase": "真实用途：",
+    "modal_triggers": "示例触发（摘自路由基准中的真实请求）：",
+    "modal_related": "常搭配",
+    "modal_install_title": "📦 安装到你的 agent",
+    "modal_install_hermes": "Hermes Agent（完整版，含 scripts/references；把 ~/.hermes/skills 换成你的技能目录）：",
+    "modal_install_md": "仅单文件（SKILL.md）：",
+    "btn_copy_md": "复制 SKILL.md 全文",
+    "btn_download_md": "下载 .md",
+    "btn_copy": "复制命令",
+    "btn_copied": "✓ 已复制",
+    "recent_title": "🕒 最近更新",
     "foot_up": "更新于 {gen} · 由 Hermes Agent 的 skills-library-curation 技能自动生成 · ",
     "foot_repo": "源码仓库",
     "foot_submit": "提交新技能 / 改进建议：",
@@ -459,7 +554,11 @@ I18N_ZH = {
     · <b>不用 Hermes 的同学</b>：点击任意技能卡片即可阅读全文——它是一份自带上下文的
     SOP/参考文档，可以直接抄给任何 LLM 助手（ChatGPT / Claude / Codex 等）当提示词或工作流模板。<br>
     · <b>找技能</b>：「全部技能」页支持搜索（技能名 / 描述 / 依赖标签）和域、类别筛选；
-    「按域浏览」按研究工作流分组查看。</p>
+    「按域浏览」按研究工作流分组查看。绿色依赖标签可点击，直接按标签过滤。<br>
+    · <b>批量取用 / AI 工具</b>：站点根目录提供机器可读入口——
+    <code>skills.json</code>（全部精选技能的索引：名称/域/描述/依赖/触发例句/raw 链接/更新日期）
+    与 <code>llms.txt</code>（AI 抓取规则与许可边界）；仓库里的 <code>install.sh</code>
+    可一键把技能装进 Hermes 技能目录（<code>./install.sh list</code> 查看可装清单）。</p>
   </div>
   <div class="card guide-card">
     <h3>📮 如何提交技能</h3>
@@ -530,6 +629,18 @@ I18N_EN = {
     "modal_desc": "Description: ",
     "modal_foot": "This skill is an instruction/SOP document, not tied to any specific LLM. Any model configured in a Hermes session can load and run it; you can also read it and apply it manually to any AI assistant.",
     "modal_github": "View source on GitHub ↗",
+    "modal_raw_link": "Raw .md ↗",
+    "modal_usecase": "In practice:",
+    "modal_triggers": "Example triggers (sampled from real benchmark requests):",
+    "modal_related": "Pairs well with",
+    "modal_install_title": "📦 Install into your agent",
+    "modal_install_hermes": "Hermes Agent (full copy incl. scripts/references; replace ~/.hermes/skills with your skills dir):",
+    "modal_install_md": "Single file (SKILL.md only):",
+    "btn_copy_md": "Copy full SKILL.md",
+    "btn_download_md": "Download .md",
+    "btn_copy": "Copy command",
+    "btn_copied": "✓ Copied",
+    "recent_title": "🕒 Recently updated",
     "foot_up": "Updated {gen} · auto-generated by the skills-library-curation skill of Hermes Agent · ",
     "foot_repo": "Source repository",
     "foot_submit": "Submit a new skill or improvement: ",
@@ -553,7 +664,12 @@ I18N_EN = {
     · <b>If you don't use Hermes</b>: click any skill card to read the full text — it is a self-contained
     SOP/reference document you can paste into any LLM assistant (ChatGPT / Claude / Codex …) as a prompt or workflow template.<br>
     · <b>Finding skills</b>: the "All skills" tab supports search (name / description / dependency tags) and
-    domain &amp; category filters; "By domain" groups skills by research workflow.</p>
+    domain &amp; category filters; "By domain" groups skills by research workflow. Green dependency tags are
+    clickable — they filter the catalog directly.<br>
+    · <b>Bulk access / AI tools</b>: the site root exposes machine-readable entry points —
+    <code>skills.json</code> (full index of curated skills: name/domain/description/tags/trigger examples/raw URLs/updated dates)
+    and <code>llms.txt</code> (fetching rules &amp; license boundaries for agents); the repo's <code>install.sh</code>
+    installs skills into a Hermes skills directory in one command (<code>./install.sh list</code> shows what's available).</p>
   </div>
   <div class="card guide-card">
     <h3>📮 How to submit a skill</h3>
@@ -606,7 +722,37 @@ D.skills.forEach(s => { (byDomain[s.domain] ||= []).push(s); });
 function tagHtml(s) {
   return `<span class="tag">${esc(s.domain)} · ${esc(domLabel(s.domain))}</span>` +
     `<span class="tag">${esc(s.category)}</span>` +
-    s.tags.slice(0, 3).map(t => `<span class="tag dep">${esc(tagLabel(t))}</span>`).join('');
+    s.tags.slice(0, 3).map(t => `<span class="tag dep depclick" title="click to filter" onclick="event.stopPropagation();setTagFilter('${esc(t)}')">${esc(tagLabel(t))}</span>`).join('');
+}
+function skillIndex(n) { return D.skills.findIndex(x => x.name === n); }
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove(); done();
+}
+function copyFrom(text, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = L('btn_copied'); setTimeout(() => { btn.textContent = t; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function downloadSkillMd() {
+  const s = D.skills[lastModal];
+  if (!s || !s.raw_md) return;
+  const blob = new Blob([s.raw_md], {type: 'text/markdown;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = s.name + '.SKILL.md';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function setTagFilter(t) {
+  q.value = tagLabel(t);
+  closeModal();
+  document.querySelector('nav button[data-t="catalog"]').click();
+  renderCatalog();
 }
 function cardHtml(s) {
   return `<div class="card clickable" onclick="openModal(${s._i})">
@@ -625,7 +771,18 @@ function renderOverview() {
       <span class="tag">${esc((byDomain[d] || []).slice(0, 4).map(s => s.name).join(', '))}${n > 4 ? ' …' : ''}</span></div>`;
   }).join('');
   document.getElementById('ovSkills').innerHTML = D.skills.map(cardHtml).join('');
+  renderRecent();
   renderExt();
+}
+function renderRecent() {
+  const el = document.getElementById('ovRecent');
+  if (!el) return;
+  const rec = [...D.skills]
+    .sort((a, b) => String(b.mtime || '').localeCompare(String(a.mtime || '')))
+    .slice(0, 5);
+  el.innerHTML = rec.map(s => `<div class="card clickable" onclick="openModal(${s._i})">
+    <h3>${esc(s.name)}</h3>
+    <p class="note">${esc(s.mtime)} · ${esc(s.category)}</p></div>`).join('');
 }
 function renderExt() {
   const el = document.getElementById('ovExt');
@@ -691,10 +848,44 @@ function openModal(i) {
   document.getElementById('mTags').innerHTML = tagHtml(s);
   document.getElementById('mMeta').textContent =
     fmt(L('modal_meta'), {rel: s.rel_path, mtime: s.mtime, words: s.words});
+  const uc = LANG === 'en' ? (s.use_case_en || s.use_case_zh) : (s.use_case_zh || s.use_case_en);
+  let ex = '';
+  if (uc) ex += `<p class="mcase">💡 <b>${esc(L('modal_usecase'))}</b> ${esc(uc)}</p>`;
+  if ((s.triggers || []).length)
+    ex += `<div class="mtrig"><b>${esc(L('modal_triggers'))}</b><ul>${s.triggers.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  const relHtml = (s.related || []).map(n => {
+    const j = skillIndex(n);
+    return j >= 0
+      ? `<span class="tag rel" onclick="openModal(${j})">${esc(n)} ▸</span>`
+      : `<span class="tag">${esc(n)}</span>`;
+  }).join(' ');
+  if (relHtml) ex += `<div class="mrel"><b>${esc(L('modal_related'))}:</b> ${relHtml}</div>`;
+  document.getElementById('mExtras').innerHTML = ex;
   document.getElementById('mBody').innerHTML =
     (s.description ? `<p class="mdesc"><b>${esc(L('modal_desc'))}</b>${esc(s.description)}</p>` : '') + s.body_html;
   document.getElementById('mFoot').innerHTML =
-    `${esc(L('modal_foot'))} · <a href="${esc(s.blob)}" target="_blank" rel="noopener noreferrer">${esc(L('modal_github'))}</a>`;
+    `${esc(L('modal_foot'))} · <a href="${esc(s.blob)}" target="_blank" rel="noopener noreferrer">${esc(L('modal_github'))}</a>` +
+    (s.raw ? ` · <a href="${esc(s.raw)}" target="_blank" rel="noopener noreferrer">${esc(L('modal_raw_link'))}</a>` : '');
+  let acts = '';
+  if (s.raw_md)
+    acts = `<div class="mrow">
+      <button class="btn2" onclick="copyFrom(D.skills[lastModal].raw_md, this)">${esc(L('btn_copy_md'))}</button>
+      <button class="btn2" onclick="downloadSkillMd()">${esc(L('btn_download_md'))}</button></div>`;
+  document.getElementById('mActions').innerHTML = acts;
+  const dir = s.rel_path.replace('/SKILL.md', '');
+  const fullCmd = `git clone --depth 1 https://github.com/hl549/skills-lab.git /tmp/skills-lab && mkdir -p $HOME/.hermes/skills/${s.category} && cp -r /tmp/skills-lab/skills/${dir} $HOME/.hermes/skills/${s.category}/`;
+  let inst = `<div class="minstall"><b>${esc(L('modal_install_title'))}</b>
+    <div class="note" style="margin-top:6px">${esc(L('modal_install_hermes'))}</div>
+    <pre id="mCmdFull">${esc(fullCmd)}</pre>
+    <button class="btn2" onclick="copyFrom(document.getElementById('mCmdFull').textContent, this)">${esc(L('btn_copy'))}</button>`;
+  if (s.raw) {
+    const mdCmd = `mkdir -p $HOME/.hermes/skills/${dir} && curl -fsSL ${s.raw} -o $HOME/.hermes/skills/${dir}/SKILL.md`;
+    inst += `<div class="note" style="margin-top:8px">${esc(L('modal_install_md'))}</div>
+    <pre id="mCmdMd">${esc(mdCmd)}</pre>
+    <button class="btn2" onclick="copyFrom(document.getElementById('mCmdMd').textContent, this)">${esc(L('btn_copy'))}</button>`;
+  }
+  inst += '</div>';
+  document.getElementById('mInstall').innerHTML = inst;
   overlay.hidden = false;
   document.body.style.overflow = 'hidden';
   overlay.scrollTop = 0;
@@ -768,6 +959,8 @@ TEMPLATE = """<!DOCTYPE html>
   <section id="overview" class="on">
     <p id="ovIntro"></p>
     <div class="grid" id="ovGrid"></div>
+    <h3 class="ovsec" data-i18n="recent_title">🕒 最近更新</h3>
+    <div class="grid" id="ovRecent"></div>
     <h3 class="ovsec" data-i18n="ov_skills_title">精选技能 · 点击卡片看全文</h3>
     <div class="grid" id="ovSkills"></div>
     <h3 class="ovsec" data-i18n="ov_ext_title">外部推荐 · 第三方开源项目</h3>
@@ -802,8 +995,11 @@ TEMPLATE = """<!DOCTYPE html>
     <div id="mHead"><h2 id="mTitle"></h2><button id="mClose" aria-label="close">✕</button></div>
     <div id="mTags"></div>
     <div id="mMeta" class="note"></div>
+    <div id="mExtras"></div>
     <div id="mBody" class="modal-body"></div>
     <div id="mFoot" class="note"></div>
+    <div id="mActions"></div>
+    <div id="mInstall"></div>
   </div>
 </div>
 <footer>
@@ -890,10 +1086,13 @@ def main():
             print(f"WARN selected names not in catalog: {miss}")
     else:
         curated = skills
+    enrich_curated(curated, bench_cases, bool(selected))
     stats, mapped_missing = build_html(curated, bench_date, bench_cases,
                                        mapped_missing, total_library=len(skills),
                                        external=external)
+    idx_path = build_index(curated, stats)
     print(f"wrote {OUT} ({OUT.stat().st_size:,} bytes)")
+    print(f"wrote {idx_path} ({idx_path.stat().st_size:,} bytes)")
     print(f"curated={stats['skills']}/{stats['total_library']} bench={stats['bench_pass']}/{stats['bench_cases']}")
     if mapped_missing:
         print(f"WARN mapped names not in catalog: {mapped_missing}")

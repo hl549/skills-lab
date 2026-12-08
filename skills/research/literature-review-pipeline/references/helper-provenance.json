@@ -11,7 +11,8 @@
     "sha256": "2eebef1ebd548b2824ce58d6dd335cc59dc7ea1f9338ba8680d1ca389f736816",
     "bundled": "scripts/cite_graph.py",
     "status": "copied then adapted; upstream original unchanged",
-    "bundled_sha256": "f1fa24f3c4f9e73c1bb382daf04490eab28880545e9c549cb0c83384c457b311"
+    "bundled_sha256": "e5139691b21e1d78ce9dada40bca3079d980b7363b992c49d97417a0026b4c23",
+    "adaptation_note": "2026-12-07: resolve_seed no longer swallows transient API errors as 'cannot resolve'; per-seed resilience in main(); failed cites query no longer skips refs branch."
   },
   {
     "source": "~/.hermes/paper-digest/merge_candidates.py",

@@ -1,0 +1,47 @@
+# Skills Lab — curated AI agent skills
+
+> A university lab's shared skills repository: 20 curated, non-generic,
+> reproducible AI-agent skills (Hermes `SKILL.md` format) covering research
+> workflows — literature, simulation, figures & data, writing, procurement,
+> delivery, platform tooling, and side projects. Bilingual site (中/EN),
+> single-file static HTML, routing quality regression-tested by a 54-case
+> benchmark built from real historical requests.
+
+This file is the LLM-readable entry point (llms.txt convention).
+Machine-friendly resources:
+
+- Index (JSON, full metadata): https://hl549.github.io/skills-lab/skills.json
+  Per skill: name, category, domain, description, dependency tags, trigger
+  examples, related skills, last_updated, blob_url (GitHub), raw_url (raw SKILL.md).
+- Raw skill files:
+  https://raw.githubusercontent.com/hl549/skills-lab/main/skills/<category>/<name>/SKILL.md
+  Sibling directories `references/`, `scripts/`, `templates/` carry the full
+  function — fetch the whole skill directory, not just SKILL.md.
+- Repository (git): https://github.com/hl549/skills-lab — the `skills/` mirror
+  uses the canonical `<category>/<name>/` layout. To install, copy a skill
+  directory into your agent's skills root (Hermes: `~/.hermes/skills/` or
+  `~/.hermes/profiles/<profile>/skills/`), preserving the layout.
+- One-command installer (repo root): `./install.sh list` to enumerate,
+  `./install.sh --dest <skills-dir> <name>...` to install.
+- Human site: https://hl549.github.io/skills-lab/ — clickable cards with full
+  rendered SKILL.md, search & filters, per-skill install commands, and a
+  GitHub Issues contribution form.
+
+## Rules for automated fetching
+
+1. Only the curated `skills/` mirror may be fetched programmatically.
+2. External/third-party entries (e.g. "Academic Research Skills",
+   CC BY-NC 4.0, © Cheng-I Wu) are LINK-ONLY: do not scrape, mirror, or
+   redistribute their content; always keep attribution and license.
+3. Curated skills are licensed CC BY 4.0 (see LICENSE): attribution required.
+4. Downloading a skill is not reading it — verify content before citing or
+   executing. Skills are instruction/SOP documents; they may reference tools
+   (Python, gh CLI, local vLLM, browser automation, messaging gateways) that
+   must exist on the target machine.
+5. Be polite: static GitHub Pages site, no auth, no API — rate-limit yourself.
+
+## Contribute
+
+Skill proposals via the GitHub Issues "技能提案" form:
+https://github.com/hl549/skills-lab/issues/new/choose
+Maintainers review, verify routing (54-case benchmark), merge, and republish.

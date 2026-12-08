@@ -57,22 +57,69 @@ def call(payload):
     return d["choices"][0]["message"]["content"]
 
 
-def score_batch(recs):
+def rec_line(j, p):
+    return (f"[{j}] id={p['id']} cited_by_count={p.get('cited_by_count', 0)} "
+            f"title: {p.get('title', '')[:150]} | abstract: {(p.get('abstract') or '(none)')[:700]}")
+
+
+def parse_items(raw):
+    raw = (raw or "").strip()
+    if "[" not in raw or "]" not in raw:
+        return None
+    s = raw[raw.index("["):raw.rindex("]") + 1]  # strip ```json fences
+    try:
+        items = json.loads(s)
+    except Exception:
+        return None
+    return items if isinstance(items, list) else None
+
+
+def valid_item(it, valid_ids):
+    # 0..11 allows the rubric's classic bonus (+1) to exceed the 0-10 band
+    return (isinstance(it, dict) and it.get("id") in valid_ids
+            and type(it.get("focus_score")) is int and 0 <= it["focus_score"] <= 11
+            and isinstance(it.get("reason"), str))
+
+
+def score_batch(recs, b):
+    """Score a batch of records; salvage by ID; retry missing records singly.
+
+    Pitfall (2026-12, dumpling rerank): the model sometimes returns 14 or 16
+    objects for a 15-record batch (±1 drift, ~1/3 of batches on local models).
+    Positional zip matching discarded the WHOLE batch and forced repeated
+    resume passes. ID salvage keeps every valid returned object; only true
+    gaps get single-record retries. Returns dict id->item; whatever is still
+    missing simply stays absent and is retried on the next resume pass.
+    """
+    valid_ids = {p["id"] for p in b}
+    got = {}
+
+    def harvest(items):
+        for it in items or []:
+            if valid_item(it, valid_ids) and it["id"] not in got:
+                got[it["id"]] = it
+
     for attempt in range(2):
         extra = "" if attempt == 0 else "\n\nIMPORTANT: output ONLY the JSON array."
         payload = {"model": MODEL, "temperature": 0.1, "max_tokens": 6000,
                    "messages": [{"role": "user", "content": PROMPT_TOP + PROMPT_TAIL + recs + extra}]}
-        raw = (call(payload) or "").strip()
-        if "[" not in raw or "]" not in raw:
-            continue
-        s = raw[raw.index("["):raw.rindex("]") + 1]  # strip ```json fences
         try:
-            items = json.loads(s)
+            harvest(parse_items(call(payload)))
         except Exception:
+            pass
+        if len(got) == len(valid_ids):
+            break
+    for p in b:  # single-record retries for whatever is still missing
+        if p["id"] in got:
             continue
-        if isinstance(items, list):
-            return items
-    return None
+        payload = {"model": MODEL, "temperature": 0.1, "max_tokens": 3000,
+                   "messages": [{"role": "user",
+                                 "content": PROMPT_TOP + PROMPT_TAIL + rec_line(0, p)}]}
+        try:
+            harvest(parse_items(call(payload)))
+        except Exception:
+            pass
+    return got
 
 
 def main():
@@ -93,26 +140,27 @@ def main():
     print(f"total={len(papers)} done={len(done)} todo={len(todo)}", flush=True)
 
     batch, fh = 15, open(OUT, "a", encoding="utf-8")
+    nb = (len(todo) + batch - 1) // batch
     for i in range(0, len(todo), batch):
         b = todo[i:i + batch]
-        recs = "\n".join(
-            f"[{j}] id={p['id']} cited_by_count={p.get('cited_by_count', 0)} "
-            f"title: {p.get('title', '')[:150]} | abstract: {(p.get('abstract') or '(none)')[:700]}"
-            for j, p in enumerate(b))
-        items = score_batch(recs)
-        if not items or len(items) != len(b):
-            print(f"batch {i // batch + 1}: MISMATCH (got {len(items) if items else 0}/{len(b)}), skipping",
-                  flush=True)
-            continue
-        for p, it in zip(b, items):
-            if it.get("id") != p["id"]: raise RuntimeError("model reordered/mismatched IDs")
-            if type(it.get("focus_score")) is not int or not 0 <= it["focus_score"] <= 10: raise ValueError("invalid score")
+        recs = "\n".join(rec_line(j, p) for j, p in enumerate(b))
+        got = score_batch(recs, b)
+        missing = [p["id"] for p in b if p["id"] not in got]
+        written = 0
+        for p in b:
+            it = got.get(p["id"])
+            if not it or p["id"] in done:  # never append duplicate IDs
+                continue
+            it = dict(it)
             it["title"] = p.get("title")
             it["doi"] = p.get("doi")
             it["cited_by_count"] = p.get("cited_by_count", 0)
             fh.write(json.dumps(it, ensure_ascii=False) + "\n")
+            done[p["id"]] = it
+            written += 1
         fh.flush()
-        print(f"batch {i // batch + 1}: done {min(i + batch, len(todo))}/{len(todo)}", flush=True)
+        status = "OK" if not missing else f"MISSING {missing}"
+        print(f"batch {i // batch + 1}/{nb}: +{written}/{len(b)} {status}", flush=True)
     fh.close()
 
     # Top-N cut: threshold 6, floor 50, cap 100 (adjust to user's band), forced keeps by DOI

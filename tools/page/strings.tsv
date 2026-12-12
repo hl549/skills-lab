@@ -1,0 +1,175 @@
+# key	English	中文
+skip	Skip to content	跳到正文
+home	Skills Lab overview	Skills Lab 总览
+language	Language	界面语言
+navigation	Library navigation	技能库导航
+fieldguide	Research field guide	研究工作流手册
+hero_title	The research skills library	科研技能共享库
+hero_intro	Find a lab-tested workflow for your next paper, simulation or figure. Open a skill to see what to ask, what you need and how to check the result.	为下一篇论文、一次模拟或一幅科研图找到组内实践过的工作流程。打开技能即可查看怎样提问、需要什么工具，以及如何核验结果。
+browse	Explore skills	浏览技能
+start	3-minute quickstart	三分钟入门
+sample	Try a practice prompt	试一句练习提示
+open_sample	Open the paper-reading skill	查看论文精读技能
+overview	Overview	总览
+domains	By domain	按域浏览
+catalog	All skills	全部技能
+bench	Benchmark	路由基准
+guide	Field guide	使用指南
+review	Review desk	审核台
+propose	Propose a skill	提交技能
+domain_title	Browse by research domain	按研究领域发现技能
+by_domain	View groups	查看分组
+count_skills	{n} skills	{n} 个技能
+count_one	1 skill	1 个技能
+recent	Recently updated	最近更新
+curated_all	Browse the complete curated collection	展开全部精选技能
+external	External recommendations	外部推荐
+external_note	These third-party projects are linked with attribution under CC BY-NC 4.0. Visit the authors’ repositories for their content and non-commercial terms.	以下第三方项目仅以链接推荐，依 CC BY-NC 4.0 署名。请前往作者仓库查看原文及非商业使用条款。
+original	Visit the original repository	访问作者仓库
+curated	Curated skills	精选技能
+total	In the full library	全库技能
+dom_count	Domains	研究域
+cases	Routing cases	路由用例
+passes	Cases passed	通过用例
+domains_intro	Choose the stage of your research. Each skill has one primary domain and can link to skills used alongside it.	按当前研究阶段浏览。每个技能归入一个主域，也可以关联配合使用的其他技能。
+search_intro	Search in Chinese or English by task, example request, related skill or tool. Press / from any tab to search and Esc to clear the query.	可用中文或英文搜索任务、示例请求、关联技能和工具。在任意页签按 / 开始搜索，按 Esc 清除搜索词。
+search	Search the library	搜索技能库
+placeholder	Try “paper”, “Python” or “综述”…	试试「综述」「Python」或「paper」…
+clear	Clear	清除
+domain	Domain	研究域
+category	Category	目录类别
+all_domains	All domains	全部域
+all_categories	All categories	全部类别
+filter_tag	Filter by {tag}	按「{tag}」筛选
+remove_tag	Remove filter for {tag}	移除「{tag}」筛选
+result_count	Showing {a} of {b} skills	显示 {a} / {b} 个技能
+no_matches	No skills matched	没有找到匹配的技能
+no_hint	Try a shorter phrase, clear the filters or start with one of these tools.	试试更短的词、清空筛选条件，或选择以下工具。
+reset	Reset search and filters	重置搜索和筛选
+match_name	Skill name	技能名
+match_desc	Description	描述
+match_domain	Domain	研究域
+match_tag	Tool	工具
+match_use	Use case	用途
+match_trigger	Example request	示例请求
+match_related	Related skill	关联技能
+match_category	Category	目录类别
+match_title	Task	任务
+query	Request	用户请求
+routing	Expected → selected	预期 → 实际
+result	Result	结果
+pass	Pass	通过
+fail	Fail	未通过
+bench_intro	{pass} of {b} routing cases passed on {date}. These published requests test skill selection across the full library. Some requests have several acceptable matches.	{date} 的路由测试通过 {pass} / {b} 例。已发布请求检验整个技能库的选择结果；部分请求有多个合理匹配。
+no_route	No skill	未选技能
+about	This library is for researchers sharing ways to find papers, run simulations, work with data and buy lab equipment. You can start with a single document and a research question.	这里是研究小组分享文献检索、模拟、数据处理与设备采购流程的地方。只需一份技能文档和一个研究问题即可开始。
+what_skill	What is a skill?	什么是技能？
+skill_def	A skill is a reusable standard operating procedure in a file called SKILL.md. It describes when to use it, the steps to follow and how to check the outcome. Hermes Agent can select the document when your request fits its description. You can also follow it yourself.	技能是写在 SKILL.md 文件里的可复用操作规程，说明适用场景、操作步骤和验证方法。请求符合描述时，Hermes Agent 可以选择这份文档，你也可以自己照着做。
+install_agent	Set up Hermes Agent	准备 Hermes Agent
+agent_text	Use the official installer for your system, open a new terminal and configure a model. Installation and model setup may take longer on the first visit.	按官方说明为当前系统安装 Hermes，打开新终端并配置模型。首次安装和模型设置可能需要额外时间。
+agent_docs	Hermes installation instructions	Hermes 官方安装说明
+install_skill	Add one skill	安装一个技能
+install_text	In a new working directory, clone the library and install the paper-reading skill. For a named profile, replace the destination with its skills directory.	在新的工作目录中克隆仓库并安装论文精读技能。使用命名配置时，将目标路径替换为该配置的技能目录。
+invoke	Try a request	用自然语言调用
+invoke_text	Start a new Hermes session, attach a paper you can share and paste the prompt below. Check one cited page in the resulting notes.	启动新的 Hermes 会话，附上一篇可以分享的论文，粘贴下面的提示语。收到笔记后核验其中一个引用页码。
+no_agent	Working without Hermes?	不用 Hermes 怎么做？
+paste_help	Open a skill, copy the full SKILL.md into your assistant and add your request and inputs. Supply any referenced files the assistant needs. You can also read the procedure and check each step yourself.	打开技能，将 SKILL.md 全文复制给你的助手，并附上请求和输入材料。按需提供引用的附件，也可直接阅读规程并逐步核验。
+tour	Tour of the library	站点导览
+tour_overview	See collection totals, recent changes and third-party recommendations.	查看收录规模、最近更新和第三方推荐。
+tour_domains	Browse complete groups by research workflow.	按研究流程分组浏览完整清单。
+tour_catalog	Search tasks and prompts, or narrow the results by domain, category and tool.	搜索任务及提示语，或按域、目录类别和工具缩小范围。
+tour_bench	Inspect each routing request, expected skill and recorded result.	查看每条路由请求、预期技能和记录结果。
+tour_guide	Follow a first example, look up terms and check how to contribute.	试做第一个示例，查阅术语和投稿方法。
+tour_review	Follow proposals, status definitions and reviewer checks.	查看提案、状态说明和审核清单。
+faq	Frequently asked questions	常见问题
+faq_agent_q	Do I need Hermes to browse or learn?	浏览和学习需要 Hermes 吗？
+faq_agent_a	No. The full instructions and examples open in this page, including offline. Hermes adds automatic selection and execution using your configured tools.	不需要。离线打开本页也能阅读完整指令和示例。Hermes 可根据请求选取技能并调用你配置的工具。
+faq_model_q	Which model works with a skill?	技能适配哪些模型？
+faq_model_a	The procedures are plain text. Use a model supported by your Hermes configuration or a chat assistant that accepts text. Check that it can access the files and tools required for your task. The lab uses a local vLLM endpoint for routing tests.	规程是纯文本。可使用 Hermes 配置支持的模型或能接收文本的聊天助手。确认它能访问任务需要的文件和工具；组内路由测试使用本地 vLLM 端点。
+faq_safe_q	Is it safe to try a skill?	如何安全试用技能？
+faq_safe_a	Reading a card runs nothing. Review commands and destination paths, try a copy of your data and confirm permissions before sending files or overwriting outputs.	阅读卡片不会执行命令。请先检查命令和目标路径，用数据副本试做，并在发送文件或覆盖结果前确认权限。
+faq_update_q	How often is the library updated?	技能库多久更新一次？
+faq_update_a	Maintainers publish after reviewing a change and checking the benchmark. The footer shows the page build date. Each skill shows its source file date.	维护者审核变更并核验基准后发布。页脚标有页面生成日期，每个技能另有自己的源文件日期。
+faq_manual_q	Can I use a skill with a different assistant or by hand?	能用其他助手或手动执行吗？
+faq_manual_a	Yes. Copy the document and describe your inputs, or download it and use the steps as a checklist. For tools, templates or scripts referenced by name, get the complete skill folder.	可以。复制文档并说明输入，或下载文档当作操作清单。需要文中引用的工具、模板或脚本时，获取完整技能目录。
+glossary	Glossary	术语表
+term_skill	Skill	技能
+def_skill	A reusable workflow stored in SKILL.md.	保存在 SKILL.md 中的可复用操作流程。
+term_agent	Agent	智能体
+def_agent	An assistant that can choose instructions and use tools to carry out a task.	能够选择指令并调用工具处理任务的助手。
+term_trigger	Trigger	触发语
+def_trigger	A request that helps the agent recognize when a skill applies.	帮助智能体识别适用技能的自然语言请求。
+def_domain	A research workflow area such as literature or simulation.	文献、模拟等研究工作流领域。
+def_bench	A set of recorded requests used to test which skill the agent selects.	用来检验智能体会选择哪个技能的一组已记录请求。
+term_dep	Dependency tag	依赖标签
+def_dep	A tool or service mentioned in the procedure that you may need for a particular step.	规程中提到、特定步骤可能用到的工具或服务。
+contribute_title	Share a workflow	分享一个工作流程
+contribute_text	A GitHub account is enough. Describe a problem you solved, give a trigger and list reproducible steps in the proposal form. A public GitHub handle is sufficient for follow-up.	有 GitHub 账号即可投稿。在提案表单中描述已解决的问题，给出触发语和可复现步骤；联系信息只需公开的 GitHub 用户名。
+review_steps	A reviewer tests the trigger and repeats the steps. If changes are needed, reply in the issue. After benchmark checks and acceptance, the maintainer merges, rebuilds and publishes the page.	审核者会测试触发语并复现步骤；需要修改时，请在原议题回复。基准通过并获接纳后，维护者合并、重建并发布页面。
+checklist_text	Review covers trigger specificity, reproducibility, privacy, licensing, research value and a single primary domain.	审核检查触发条件、可复现性、隐私、许可、研究用途和唯一主域。
+maintainer	Maintainer rules and machine-readable access	维护规则与机器可读入口
+maintainer_text	Assign exactly one primary domain by research stage. The full library uses generic for unmapped skills. Edit the domain mapping to move a skill between groups. Audit gaps by domain, keep bundled skills outside curation and rerun routing after description or index changes. Resolve every domain regression before publishing. Maintain the local library and select public entries in tools/share_select.json.	按研究阶段指定唯一主域。全库以 generic 兜底；调整分组只需修改域映射。按域盘点覆盖缺口，精选清单排除智能体自带技能。描述或索引变更后重跑路由基准，修复所有域退化后再发布。完整技能库在组内维护，公开条目由 tools/share_select.json 选定。
+machine_text	Use skills.json for names, metadata and raw links, llms.txt for fetching and license rules, and install.sh from a clone to install complete curated folders.	通过 skills.json 获取名称、元数据和原文链接，llms.txt 说明获取和许可规则；克隆仓库后可用 install.sh 安装完整的精选目录。
+review_intro	Follow a proposed workflow from its first example to a tested entry in the shared library.	从第一条例句到经过验证的共享技能，在这里了解提案的审核进度。
+queue	Open review queue	待审核提案
+queue_intro	Load public GitHub issue titles and status labels on demand. The guide and review checklist are available offline.	按需加载 GitHub 公开议题的标题和状态。离线时仍可使用指南和审核清单。
+load_queue	Load proposals	加载提案
+on_github	View on GitHub	前往 GitHub 查看
+more	Load more	加载更多
+queue_idle	Live issues have not been requested.	尚未请求在线议题。
+queue_loading	Loading public proposals…	正在加载公开提案…
+queue_empty	There are currently no open labeled proposals.	当前没有带投稿标签的开放提案。
+queue_ok	{n} open proposals loaded.	已加载 {n} 个开放提案。
+queue_error	GitHub is unavailable or has limited requests. Retry here or use the GitHub link above.	暂时无法连接 GitHub 或请求已达上限。可重试或使用上方 GitHub 链接。
+queue_partial	More results may be available.	可能还有更多结果。
+refresh	Refresh proposals	刷新提案
+contributing	Contributor handbook	投稿手册
+lifecycle	How a proposal moves through review	提案审核流程
+submitted	Submitted	已提交
+under	Under review	审核中
+changes	Changes requested	需修改
+accepted	Accepted	已接纳
+published	Curated / published	已精选发布
+stage_submitted	The proposal has an issue number. A maintainer picks it up here.	提案已获议题编号，等待维护者接手。
+stage_under	A reviewer tries the example with shareable inputs and checks the domain and license.	审核者使用可共享的输入试做，检查所属域和许可。
+stage_changes	The reviewer names the gap. Update the same issue or pull request and ask for another check.	审核者指出缺口。请更新原议题或拉取请求，再请求复核。
+stage_accepted	The routing benchmark passed and the workflow was approved for integration.	路由基准已通过，流程已获准合入。
+stage_published	The maintainer has merged the source, regenerated the mirror and confirmed the entry on Pages.	维护者已合并源文件、重建镜像，并在 Pages 上确认条目可见。
+checklist	Reviewer checklist	审核者清单
+check_trigger	Try a distinctive trigger and a nearby request that should choose a different skill.	测试一条明确的触发语，再试一条理应匹配其他技能的相似请求。
+check_repeat	Reproduce the steps on a small shareable input and verify the expected output.	用可共享的小样本复现步骤，核验预期输出。
+check_privacy	Check text, examples and attachments for secrets, personal paths and private data.	检查正文、示例与附件里的凭据、个人路径和私人数据。
+check_license	Confirm authorship, attribution and CC BY 4.0 permission. Keep third-party CC BY-NC 4.0 projects link-only.	确认作者、署名和 CC BY 4.0 授权；第三方 CC BY-NC 4.0 项目仅保留链接。
+check_value	Check the workflow adds a specific research procedure beyond bundled or generic advice.	确认流程补充了具体的科研操作，避免重复默认技能或泛泛建议。
+check_domain	Assign exactly one primary research domain and rerun routing before acceptance.	指定唯一的研究主域，并在接纳前重跑路由基准。
+skill_doc	Skill field notes	技能手册
+close	Close	关闭
+meta_line	{path} · Updated {date} · About {words} words	{path} · 更新于 {date} · 约 {words} 词
+run	What happens when you run it	运行时会发生什么
+prereq	What you may need	可能用到的工具
+prereq_note	Tags come from tools mentioned in the document. Check the requirements for the steps you choose.	标签依据文档中的工具名称生成，实际准备工作请以所选步骤为准。
+no_tags	Check the document for environment and access requirements.	请查看文档中的运行环境和访问权限要求。
+pitfall	Common pitfall	常见易错点
+use_case	In lab practice	组内实践
+try_prompt	Try this prompt	试用提示语
+bench_triggers	Original prompts from the routing benchmark	路由基准中的原始请求
+related	Often used together	常搭配的技能
+get_skill	Use this skill	使用这个技能
+install_full	Install the complete folder in Hermes	将完整目录安装到 Hermes
+install_full_note	Run from a fresh directory. Change the destination for a named profile. From an existing clone, run the last command. The installer replaces an existing copy of this skill.	在新的目录中运行。命名配置需调整目标路径。已有仓库副本时，可在仓库根目录运行最后一行。安装器会替换已有的同名技能。
+install_md	Get only SKILL.md	仅获取 SKILL.md
+md_help	The single-file command saves the document. Use the full folder when following steps that reference scripts or templates.	单文件命令仅保存规程。步骤涉及配套脚本或模板时，请使用完整目录。
+paste_read	Paste into an assistant or read manually	粘贴给助手或手动执行
+full_doc	Read the full SKILL.md	阅读完整 SKILL.md
+copy_md	Copy full SKILL.md	复制 SKILL.md 全文
+download	Download .md	下载 .md
+copy	Copy command	复制命令
+copy_prompt	Copy prompt	复制提示语
+copied	Copied	已复制
+copy_failed	Select the text and copy manually	请选中文字后手动复制
+raw	Raw Markdown	原始 Markdown
+source	GitHub source	GitHub 源文件
+repo	Repository	源码仓库
+updated	Built {date}	生成于 {date}
+license	Curated skills · CC BY 4.0	精选技能 · CC BY 4.0
+ext_contents	Skills listed in the recommendation	推荐项目中的技能

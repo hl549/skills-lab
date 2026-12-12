@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Skills Lab · 科研技能手册</title>
+<style>__CSS__</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip"></a>
+<header class="mast wrap">
+  <button type="button" class="brand" data-go="overview" data-i18n-label="home"><span class="book" aria-hidden="true"></span>Skills Lab</button>
+  <div class="mast-actions"><div class="language" role="group" data-i18n-label="language"><button id="langZh" lang="zh" data-lang="zh">中文</button><button id="langEn" lang="en" data-lang="en">EN</button></div>
+  <a class="action submit" href="https://github.com/hl549/skills-lab/issues/new?template=skill-proposal.yml"><span aria-hidden="true">＋</span> <span data-i18n="propose"></span></a></div>
+</header>
+<div class="nav-line"><nav class="wrap nav" data-i18n-label="navigation">
+  <button data-go="overview" data-i18n="overview"></button>
+  <button data-go="domains" data-i18n="domains"></button>
+  <button data-go="catalog" data-i18n="catalog"></button>
+  <button data-go="bench" data-i18n="bench"></button>
+  <button data-go="guide" data-i18n="guide"></button>
+  <button data-go="review" data-i18n="review"></button>
+</nav></div>
+<main class="wrap" id="main" tabindex="-1">
+  <section id="overview" aria-labelledby="heroTitle">
+    <div class="hero">
+      <div class="hero-copy"><p class="eyebrow hero-label"><span class="live-dot"></span><span data-i18n="fieldguide"></span></p>
+      <h1 id="heroTitle" data-i18n="hero_title"></h1><p class="lede" data-i18n="hero_intro"></p>
+      <div class="actions"><button class="action bright" data-go="catalog"><span data-i18n="browse"></span> <span aria-hidden="true">→</span></button><button class="hero-link" data-go="guide" data-i18n="start"></button></div></div>
+      <div class="specimen"><div class="paper"><div class="paper-head"><span class="eyebrow" data-i18n="sample"></span><i class="binding" aria-hidden="true"></i></div>
+      <blockquote data-i18n="paper-close-reading.prompt"></blockquote><button class="paper-link" data-skill="paper-close-reading"><span data-i18n="open_sample"></span> ↗</button></div></div>
+    </div>
+    <dl class="stats" id="stats"></dl>
+    <div class="section-head"><h2 data-i18n="domain_title"></h2><button class="link" data-go="domains"><span data-i18n="by_domain"></span> →</button></div>
+    <div class="domain-grid" id="ovGrid"></div>
+    <div class="section-head"><h2 data-i18n="recent"></h2><button class="link" data-go="catalog"><span data-i18n="catalog"></span> →</button></div><div id="ovRecent" class="recent-list"></div>
+    <details class="fold"><summary data-i18n="curated_all"></summary><div class="grid" id="ovSkills"></div></details>
+    <div class="section-head"><h2 data-i18n="external"></h2></div><p class="muted" data-i18n="external_note"></p><div id="ovExt" class="external-grid"></div>
+  </section>
+  <section id="domains" aria-labelledby="dh" hidden><h1 id="dh" data-i18n="domains"></h1><p class="intro" data-i18n="domains_intro"></p><div id="domainGroups"></div></section>
+  <section id="catalog" aria-labelledby="ch" hidden><h1 id="ch" data-i18n="catalog"></h1><p class="intro" data-i18n="search_intro"></p>
+    <div class="search-panel"><label for="q" class="field-label" data-i18n="search"></label>
+    <div class="searchbox"><span class="lens" aria-hidden="true"></span><input type="search" id="q" autocomplete="off" data-i18n-ph="placeholder"><kbd aria-hidden="true">/</kbd><button id="clear" hidden data-i18n="clear"></button></div>
+    <div class="filters"><label><span data-i18n="domain"></span><select id="fdom"></select></label><label><span data-i18n="category"></span><select id="fcat"></select></label><button id="activeTag" class="tag" hidden></button></div></div>
+    <p class="meta" id="catCount" role="status"></p><div class="grid" id="catGrid"></div>
+    <div class="empty" id="empty" hidden><h2 data-i18n="no_matches"></h2><p data-i18n="no_hint"></p><div class="actions"><button class="action" id="reset" data-i18n="reset"></button><button class="link" data-example="Python">Python</button><button class="link" data-example="PDF">PDF</button></div></div>
+  </section>
+  <section id="bench" aria-labelledby="bh" hidden><h1 id="bh" data-i18n="bench"></h1><p class="intro" id="benchSum"></p><div class="tblwrap" tabindex="0" data-i18n-label="bench"><table><thead><tr><th>#</th><th data-i18n="domain"></th><th data-i18n="query"></th><th data-i18n="routing"></th><th data-i18n="result"></th></tr></thead><tbody id="benchBody"></tbody></table></div></section>
+  <section id="guide" aria-labelledby="gh" hidden><h1 id="gh" data-i18n="guide"></h1><p class="intro" data-i18n="about"></p>
+    <div class="primer"><h2 data-i18n="what_skill"></h2><p data-i18n="skill_def"></p></div>
+    <h2 data-i18n="start"></h2><div id="quickstart"></div>
+    <details class="fold"><summary data-i18n="tour"></summary><div id="tour"></div></details>
+    <details class="fold"><summary data-i18n="faq"></summary><dl id="faq"></dl></details>
+    <details class="fold"><summary data-i18n="glossary"></summary><dl id="glossary"></dl></details>
+    <details class="fold"><summary data-i18n="contribute_title"></summary><p data-i18n="contribute_text"></p><p data-i18n="review_steps"></p><p data-i18n="checklist_text"></p><div class="actions"><a class="action" href="https://github.com/hl549/skills-lab/issues/new?template=skill-proposal.yml" data-i18n="propose"></a><button class="link" data-go="review" data-i18n="review"></button></div></details>
+    <details class="fold"><summary data-i18n="maintainer"></summary><p data-i18n="maintainer_text"></p><p data-i18n="machine_text"></p><a href="skills.json">skills.json</a> · <a href="llms.txt">llms.txt</a> · <a href="install.sh">install.sh</a><div id="guideListCmd"></div></details>
+  </section>
+  <section id="review" aria-labelledby="rh" hidden><h1 id="rh" data-i18n="review"></h1><p class="intro" data-i18n="review_intro"></p>
+    <div class="review-layout"><div class="queue panel"><h2 data-i18n="queue"></h2><p data-i18n="queue_intro"></p>
+    <div class="actions"><button class="action" id="loadQueue" data-i18n="load_queue"></button><a href="https://github.com/hl549/skills-lab/issues?q=is%3Aissue+is%3Aopen+label%3Askill-submission" data-i18n="on_github"></a></div>
+    <p id="queueStatus" role="status" class="muted"></p><ul id="queueList"></ul><button class="link" id="moreQueue" data-i18n="more" hidden></button></div>
+    <aside class="primer"><h2 data-i18n="contribute_title"></h2><p data-i18n="contribute_text"></p><a class="action" href="https://github.com/hl549/skills-lab/issues/new?template=skill-proposal.yml" data-i18n="propose"></a><p><a href="https://github.com/hl549/skills-lab/blob/main/CONTRIBUTING.md" data-i18n="contributing"></a></p></aside></div>
+    <h2 data-i18n="lifecycle"></h2><ol id="lifecycle"></ol><h2 data-i18n="checklist"></h2><ul id="criteria"></ul>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="mTitle">
+  <div class="dialog-bar"><span class="eyebrow" data-i18n="skill_doc"></span><button id="mClose" autofocus data-i18n="close"></button></div>
+  <div class="dialog-in"><h2 id="mTitle"></h2><p class="slug" id="mSlug"></p><p class="meta" id="mMeta"></p><div id="mExtras"></div>
+  <div id="mInstall"></div><div id="mActions"></div><details class="fold" id="docFold"><summary data-i18n="full_doc"></summary><div id="mBody" class="modal-body"></div></details><p id="mFoot"></p></div>
+</dialog>
+<footer class="wrap"><div><b>Skills Lab</b><span id="updated"></span></div><div><a href="https://github.com/hl549/skills-lab" data-i18n="repo"></a><a href="skills.json">skills.json</a><a href="llms.txt">llms.txt</a><a href="https://github.com/hl549/skills-lab/blob/main/LICENSE" data-i18n="license"></a></div></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+__SEARCH__
+__APP__
+</script>
+</body></html>

@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Build the offline skills field guide and public catalog from the curated library."""
+import html as H
+import json
+import re
+from datetime import date, datetime
+from pathlib import Path
+
+from skill_frontmatter import parse_skill_file
+
+ROOT = Path.home() / ".hermes/profiles/trade/skills"
+AUDIT = Path(__file__).resolve().parent / "_out"  # dev workspace
+OUT = AUDIT / "skills_library_share.html"
+OUT_JSON = AUDIT / "skills_library_index.json"
+REPO_BLOB = "https://github.com/hl549/skills-lab/blob/main/skills/"
+REPO_RAW = "https://raw.githubusercontent.com/hl549/skills-lab/main/skills/"
+PAGE = Path(__file__).resolve().parent / "page"
+REPO_URL = "https://github.com/hl549/skills-lab"
+SELECT_FILE = Path(__file__).resolve().parent / "share_select.json"
+
+DOMAIN_LABELS = {
+    "lit": "文献", "sim": "模拟", "fig": "图表与数据", "write": "写作",
+    "procure": "采购", "deliver": "交付", "platform": "平台与元能力",
+    "games": "侧项目", "generic": "通用工具",
+}
+DOMAIN_LABELS_EN = {
+    "lit": "Literature", "sim": "Simulation", "fig": "Figures & data",
+    "write": "Writing", "procure": "Procurement", "deliver": "Delivery",
+    "platform": "Platform & meta", "games": "Side projects",
+    "generic": "Generic tools",
+}
+DOMAIN_ORDER = list(DOMAIN_LABELS)
+
+# ---------------------------------------------------------------- domain map
+
+def parse_domain_map():
+    """Parse the '- **dom**: skill-a, skill-b, ...' mapping block in DOMAIN.md."""
+    text = (ROOT / "DOMAIN.md").read_text(encoding="utf-8")
+    mapping, current = {}, None
+    for line in text.splitlines():
+        m = re.match(r"^- \*\*(\w+)\*\*:\s*(.*)$", line)
+        if m:
+            current = m.group(1)
+            mapping[current] = [m.group(2)]
+        elif current and line.startswith("  "):
+            mapping[current].append(line.strip())
+    out = {}
+    for dom, chunks in mapping.items():
+        joined = " ".join(chunks)
+        if dom == "generic":
+            continue  # catch-all, resolved implicitly
+        for name in re.split(r"[,，]", joined):
+            name = name.strip().strip("`")
+            if name and re.fullmatch(r"[A-Za-z0-9._-]+", name):
+                out[name] = dom
+    return out
+
+# ------------------------------------------------------------ skill parsing
+
+def cap_words(text, n=100):
+    words = text.split()
+    if len(words) <= n:
+        return text, False
+    return " ".join(words[:n]) + " …", True
+# ------------------------------------------------------- dependency tags
+
+DEP_RULES = [
+    ("vllm", r"vllm|127\.0\.0\.1:8000|localhost:8000"),
+    ("cloudllm", r"openai|gpt-4|gpt-5|chatgpt|claude|deepseek|gemini|qwen"),
+    ("github", r"github|gh (api|repo|pr|auth|issue|cli)|pull request"),
+    ("python", r"python3?|pip\b|venv|uv (run|pip)|pytest|conda"),
+    ("sci", r"numpy|scipy|pandas|matplotlib"),
+    ("media", r"opencv|pillow|ffmpeg|pdftoppm|img2pdf|imagemagick|pdftotext|pdf"),
+    ("browser", r"playwright|puppeteer|selenium|browser_navigate|browser_click"),
+    ("terminal", r"\btmux\b|\bssh\b|\bscp\b|bash|shell"),
+    ("node", r"\bnpx\b|\bnpm\b|nodejs|node\.js"),
+    ("academic", r"arxiv|openalex|semantic scholar|crossref|pubmed|\bdoi\b"),
+    ("messaging", r"wechat|whatsapp|telegram|discord|slack|\bqq\b"),
+    ("comfyui", r"comfyui"),
+    ("matlab", r"matlab"),
+    ("office", r"openpyxl|xlsx|docx|pptx|excel"),
+]
+TAG_LABELS = {
+    "zh": {"vllm": "本地模型 vLLM", "cloudllm": "云端 LLM API", "github": "GitHub",
+           "python": "Python", "sci": "科学计算", "media": "图像/视频/PDF",
+           "browser": "浏览器自动化", "terminal": "终端/远程", "node": "Node.js",
+           "academic": "学术检索", "messaging": "消息渠道", "comfyui": "ComfyUI",
+           "matlab": "MATLAB", "office": "Excel/Office"},
+    "en": {"vllm": "Local vLLM", "cloudllm": "Cloud LLM API", "github": "GitHub",
+           "python": "Python", "sci": "Scientific computing", "media": "Image/video/PDF",
+           "browser": "Browser automation", "terminal": "Terminal/remote", "node": "Node.js",
+           "academic": "Academic search", "messaging": "Messaging", "comfyui": "ComfyUI",
+           "matlab": "MATLAB", "office": "Excel/Office"},
+}
+
+def detect_tags(name, desc, body):
+    blob = f"{name} {desc} {body}".lower()
+    tags = [key for key, pat in DEP_RULES if re.search(pat, blob)]
+    return tags[:6]
+
+# ------------------------------------------------------- markdown renderer
+
+def esc(s):
+    return H.escape(str(s), quote=False)
+
+def _inline(s):
+    """Inline markdown on already-HTML-escaped text."""
+    codes = []
+
+    def stash(m):
+        codes.append(m.group(1))
+        return f"\x00C{len(codes) - 1}\x00"
+
+    s = re.sub(r"`([^`]+)`", stash, s)
+
+    def link(m):
+        text, url = m.group(1), H.unescape(m.group(2))
+        if re.match(r"^(https?:|mailto:|/|#)", url) or re.match(r"^[\w.-]+\.[a-z]{2,}(/|$)", url):
+            safe = (url.replace('"', "%22").replace("<", "%3C")
+                     .replace(">", "%3E").replace(" ", "%20"))
+            return f'<a href="{safe}" target="_blank" rel="noopener noreferrer">{text}</a>'
+        return text
+
+    s = re.sub(r"\[([^\]]*)\]\(([^)\s]+)\)", link, s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", s)
+    s = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", s)
+    s = re.sub(r"\x00C(\d+)\x00",
+               lambda m: f"<code>{codes[int(m.group(1))]}</code>", s)
+    return s
+
+LIST_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$")
+PARA_STOP = re.compile(r"^(#{1,6}\s|```|\s*([-*+]|\d+[.)])\s|>|\s*\|)")
+
+def _render_list(items):
+    tag = "ol" if items[0][1] else "ul"
+    lis = []
+    for indent, ordered, num, text in items:
+        cls = f' class="lv{min(indent, 3)}"' if indent else ""
+        val = f' value="{num}"' if ordered else ""
+        lis.append(f"<li{cls}{val}>{_inline(esc(text))}</li>")
+    return f"<{tag}>{''.join(lis)}</{tag}>"
+def md_to_html(md):
+    lines = md.splitlines()
+    out = []
+    i, n = 0, len(lines)
+    while i < n:
+        line = lines[i]
+        m = re.match(r"^\s*```(\w*)\s*$", line)
+        if m:
+            lang, buf = m.group(1), []
+            i += 1
+            while i < n and not re.match(r"^\s*```\s*$", lines[i]):
+                buf.append(lines[i])
+                i += 1
+            i += 1
+            cls = f' class="language-{esc(lang)}"' if lang else ""
+            out.append(f"<pre><code{cls}>{esc(chr(10).join(buf))}</code></pre>")
+            continue
+        if not line.strip():
+            i += 1
+            continue
+        m = re.match(r"^(#{1,6})\s+(.*)$", line)
+        if m:
+            lvl = min(len(m.group(1)) + 1, 6)
+            out.append(f"<h{lvl}>{_inline(esc(m.group(2).strip()))}</h{lvl}>")
+            i += 1
+            continue
+        if re.match(r"^\s*([-*_])(\s*\1){2,}\s*$", line):
+            out.append("<hr>")
+            i += 1
+            continue
+        if (line.lstrip().startswith("|") and i + 1 < n
+                and re.match(r"^\s*\|?[\s:|-]*-[\s:|-]*$", lines[i + 1])):
+            rows = []
+            while i < n and lines[i].lstrip().startswith("|"):
+                rows.append(lines[i])
+                i += 1
+
+            def cells(r):
+                r = r.strip()
+                if r.startswith("|"):
+                    r = r[1:]
+                if r.endswith("|"):
+                    r = r[:-1]
+                return [c.strip() for c in r.split("|")]
+
+            if len(rows) >= 2:
+                head = cells(rows[0])
+                t = ['<div class="tblwrap"><table><thead><tr>']
+                t += [f"<th>{_inline(esc(c))}</th>" for c in head]
+                t.append("</tr></thead><tbody>")
+                for r in rows[2:]:
+                    t.append("<tr>" + "".join(f"<td>{_inline(esc(c))}</td>"
+                                             for c in cells(r)) + "</tr>")
+                t.append("</tbody></table></div>")
+                out.append("".join(t))
+            continue
+        if line.lstrip().startswith(">"):
+            buf = []
+            while i < n and lines[i].lstrip().startswith(">"):
+                buf.append(re.sub(r"^\s*>\s?", "", lines[i]))
+                i += 1
+            out.append("<blockquote>" + _inline(esc(" ".join(x for x in buf if x.strip()))) + "</blockquote>")
+            continue
+        if LIST_RE.match(line):
+            items = []
+            while i < n:
+                mm = LIST_RE.match(lines[i])
+                if mm:
+                    marker = mm.group(2)
+                    ordered = marker[0].isdigit()
+                    mnum = re.match(r"\d+", marker)
+                    num = int(mnum.group(0)) if (ordered and mnum) else 0
+                    items.append((len(mm.group(1)) // 2, ordered, num, mm.group(3)))
+                    i += 1
+                elif not lines[i].strip():
+                    j = i
+                    while j < n and not lines[j].strip():
+                        j += 1
+                    if j < n and LIST_RE.match(lines[j]):
+                        i = j
+                        continue
+                    break
+                else:
+                    break
+            out.append(_render_list(items))
+            continue
+        buf = []
+        while i < n and lines[i].strip() and not PARA_STOP.match(lines[i]):
+            buf.append(lines[i].strip())
+            i += 1
+        if buf:
+            out.append(f"<p>{_inline(esc(' '.join(buf)))}</p>")
+        else:
+            i += 1  # safety valve: never loop forever
+    return "\n".join(out).replace("\x00", "")
+# ---------------------------------------------------------------- catalog
+
+def load_catalog(domain_map, selected):
+    # Count library directories, but open only first-party curated documents.
+    dirs = {}
+    for p in sorted(ROOT.rglob("SKILL.md")):
+        if not any(part.startswith(".") for part in p.relative_to(ROOT).parts):
+            dirs.setdefault(p.parent.name, p)
+    skills = []
+    for name in selected:
+        p = dirs[name]
+        rel = p.relative_to(ROOT).as_posix()
+        raw = p.read_text(encoding="utf-8").replace(str(Path.home()) + "/", "~/")
+        fm, body = parse_skill_file(raw)
+        if fm.get("name") != name:
+            raise ValueError(f"Directory and frontmatter disagree for {name}")
+        desc = fm.get("description", "")
+        skills.append({
+            "name": name, "description": desc, "desc_short": cap_words(desc)[0],
+            "category": p.relative_to(ROOT).parts[0],
+            "domain": domain_map.get(name, "generic"),
+            "tags": detect_tags(name, desc, body), "rel_path": rel,
+            "blob": REPO_BLOB + rel, "raw": REPO_RAW + rel, "raw_md": raw,
+            "mtime": datetime.fromtimestamp(p.stat().st_mtime).date().isoformat(),
+            "words": len(body.split()), "body_html": md_to_html(body),
+        })
+    return skills, len(dirs)
+
+
+def load_bench():
+    files = sorted(AUDIT.glob("skill_bench_*.json"))
+    if not files:
+        return None, None
+    latest = files[-1]
+    cases = json.loads(latest.read_text(encoding="utf-8"))
+    return latest.stem.replace("skill_bench_", ""), cases
+
+def enrich_curated(curated, cases, selection):
+    names = {s["name"] for s in curated}
+    for s in curated:
+        related = selection["related"].get(s["name"], [])
+        s["related"] = [r for r in related if r in names and r != s["name"]]
+        use = selection["use_case"].get(s["name"], {})
+        s["use_case_zh"], s["use_case_en"] = use.get("zh", ""), use.get("en", "")
+        s["triggers"] = [c["query"] for c in cases if s["name"] in c["expect"]][:3]
+
+
+def build_index(curated, stats):
+    """Machine-readable skills.json index (publish.sh copies it to the site root)."""
+    idx = {
+        "site": "https://hl549.github.io/skills-lab/",
+        "repo": REPO_URL,
+        "generated": stats["generated"],
+        "license": "CC-BY-4.0 (see LICENSE in the repo)",
+        "note": ("Curated skills are mirrored at skills/<category>/<name>/ in the repo "
+                 "(SKILL.md plus references/, scripts/, templates/)."),
+        "third_party": ("External recommendation entries are link-only and never mirrored; "
+                        "comply with their own licenses (CC BY-NC 4.0: attribution, "
+                        "non-commercial). Do not scrape or redistribute their content."),
+        "install": {
+            "script": "./install.sh list | ./install.sh --dest <hermes-skills-dir> <name>...",
+            "manual": ("git clone the repo, then copy skills/<category>/<name>/ into your "
+                      "agent's skills root, preserving the category layout."),
+        },
+        "skills": [{
+            "name": s["name"],
+            "category": s["category"],
+            "domain": s["domain"],
+            "description": s["description"],
+            "tags": s.get("tags") or [],
+            "last_updated": s.get("mtime"),
+            "words": s.get("words"),
+            "rel_path": s["rel_path"],
+            "blob_url": s["blob"],
+            "raw_url": s.get("raw"),
+            "triggers": s.get("triggers") or [],
+            "related": s.get("related") or [],
+            "use_case_zh": s.get("use_case_zh", ""),
+            "use_case_en": s.get("use_case_en", ""),
+        } for s in curated],
+    }
+    OUT_JSON.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
+    return OUT_JSON
+
+def load_ui(curated):
+    ui = {"zh": {}, "en": {}}
+    for name in ("strings", "field_notes"):
+        for row in (PAGE / f"{name}.tsv").read_text(encoding="utf-8").splitlines():
+            if not row.strip() or row.startswith("#"):
+                continue
+            key, en, zh = row.split("\t")
+            if key in ui["en"] or not en.strip() or not zh.strip():
+                raise ValueError(f"Duplicate or incomplete translation: {key}")
+            ui["zh"][key], ui["en"][key] = zh, en
+    for skill in curated:
+        for field in ("title", "run", "pitfall", "prompt"):
+            if f"{skill['name']}.{field}" not in ui["en"]:
+                raise ValueError(f"Missing {field} for {skill['name']}")
+    return ui
+
+
+def main():
+    selection = json.loads(SELECT_FILE.read_text(encoding="utf-8"))
+    curated, total = load_catalog(parse_domain_map(), selection["selected"])
+    bench_date, cases = load_bench()
+    if cases is None:
+        raise ValueError("Missing routing benchmark in tools/_out")
+    enrich_curated(curated, cases, selection)
+    stats = {
+        "skills": len(curated), "total_library": total,
+        "domains": len({s["domain"] for s in curated}),
+        "bench_cases": len(cases), "bench_pass": sum(bool(c["ok"]) for c in cases),
+        "bench_date": bench_date, "generated": date.today().isoformat(),
+    }
+    payload = {
+        "skills": curated, "bench": cases, "stats": stats,
+        "labels": DOMAIN_LABELS, "labelsEn": DOMAIN_LABELS_EN,
+        "tagLabels": TAG_LABELS, "order": DOMAIN_ORDER, "i18n": load_ui(curated),
+        "external": selection.get("external", []),
+    }
+    page = (PAGE / "site.html").read_text(encoding="utf-8")
+    # Give the first paint and HTML readers the default language before JS starts.
+    page = re.sub(r'(<([a-z][a-z0-9]*)\b[^<>]*? data-i18n="([^"]+)"[^<>]*>)(?=</\2>)',
+                  lambda m: m[1] + H.escape(payload["i18n"]["zh"][m[3]]), page)
+    for marker, filename in (("__CSS__", "site.css"), ("__SEARCH__", "search.js"),
+                             ("__APP__", "app.js")):
+        page = page.replace(marker, (PAGE / filename).read_text(encoding="utf-8"))
+    # Escape every less-than so authored text cannot change the script parsing state.
+    page = page.replace("__DATA__", json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c"))
+    OUT.write_text(page, encoding="utf-8")
+    build_index(curated, stats)
+    print(f"Built {OUT.name} and {OUT_JSON.name}: {len(curated)}/{total} skills, "
+          f"{stats['bench_pass']}/{len(cases)} routing cases passed.")
+
+
+if __name__ == "__main__":
+    main()

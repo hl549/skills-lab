@@ -1,0 +1,317 @@
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const esc = text => String(text ?? '').replace(/[&<>"']/g, ch =>
+  ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+const skillByName = new Map(D.skills.map(s => [s.name, s]));
+const index = D.skills.map(skill => ({skill, fields:searchFields(skill, D)}));
+const tabs = ['overview','domains','catalog','bench','guide','review'];
+const domains = D.order.filter(d => D.skills.some(s => s.domain === d));
+const stages = ['submitted','under','changes','accepted','published'];
+const statusLabels = {
+  'under-review':'under', 'changes-requested':'changes', 'accepted':'accepted', 'curated-published':'published'
+};
+const repo = 'https://github.com/hl549/skills-lab';
+let lang = navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+try {
+  const saved = localStorage.getItem('skillsLabLang');
+  if (['zh','en'].includes(saved)) lang = saved;
+} catch {}
+let activeTab = 'overview', activeTag = '', activeSkill = null, debounceId;
+const t = (key, values = {}) => D.i18n[lang][key].replace(/\{(\w+)\}/g, (m,k) => values[k] ?? m);
+const tx = (key, values) => esc(t(key, values));
+const note = (s, key) => t(s.name + '.' + key);
+const domLabel = d => (lang === 'en' ? D.labelsEn : D.labels)[d] || d;
+const tagLabel = tag => D.tagLabels[lang][tag] || tag;
+const countLabel = n => n === 1 ? t('count_one') : t('count_skills', {n});
+const dataButton = (attr, value, label, cls='link') =>
+  `<button type="button" class="${cls}" data-${attr}="${esc(value)}">${label}</button>`;
+const tagButton = (tag, label) => `<button class="tag dep" data-tag="${esc(tag)}" title="${tx('filter_tag',{tag:tagLabel(tag)})}">${label}</button>`;
+const command = (value, key='copy') =>
+  `<div class="cmd"><pre><code>${esc(value)}</code></pre><button data-copy-prev>${tx(key)}</button></div>`;
+function fullInstall(name) {
+  return `git clone --depth 1 ${repo}.git &&\ncd skills-lab &&\n./install.sh --dest "$HOME/.hermes/skills" ${name}`;
+}
+function activate(tab, {focus=true, historyEntry=true}={}) {
+  if (!tabs.includes(tab)) tab = 'overview';
+  const changed = tab !== activeTab;
+  activeTab = tab;
+  for (const id of tabs) $(id).hidden = id !== tab;
+  document.querySelectorAll('nav [data-go]').forEach(el => {
+    if (el.dataset.go === tab) el.setAttribute('aria-current','page');
+    else el.removeAttribute('aria-current');
+  });
+  if (historyEntry && changed) {
+    try { history.pushState(null, '', '#' + tab); } catch { location.hash = tab; }
+  }
+  if (focus) {
+    $('main').focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+}
+function renderStats() {
+  const values = {curated:D.stats.skills, total:D.stats.total_library, dom_count:D.stats.domains,
+                  cases:D.stats.bench_cases, passes:D.stats.bench_pass};
+  $('stats').innerHTML = Object.entries(values).map(([key,n]) =>
+    `<div><dt>${tx(key)}</dt><dd>${n}</dd></div>`).join('');
+}
+function card(s, hits=[]) {
+  const highlighted = value => markedText(value, hits.filter(h => h.field.lower === value.toLowerCase()), esc);
+  const title = note(s,'title'), dom = domLabel(s.domain);
+  const visible = new Set([title, dom, s.name, s.category, s.description, ...s.tags.map(tagLabel)].map(text => text.toLowerCase()));
+  const other = [...new Set(hits.map(h => h.field))].filter(f => !visible.has(f.lower));
+  const snippets = other.map(f =>
+    `<p class="note"><b>${tx('match_' + f.kind)}</b> · ${highlighted(f.text)}</p>`).join('');
+  return `<article class="card"><div class="domain-code">${highlighted(dom)}</div>
+    <h3>${dataButton('skill', s.name, highlighted(title), 'open')}</h3>
+    <div class="slug">${highlighted(s.name)} · ${highlighted(s.category)}</div><p>${highlighted(s.description)}</p>${snippets}
+    <div>${s.tags.map(tag => tagButton(tag, highlighted(tagLabel(tag)))).join('')}</div></article>`;
+}
+function renderOverview() {
+  renderStats();
+  $('ovGrid').innerHTML = domains.map(d => {
+    const n = D.skills.filter(s => s.domain === d).length;
+    return dataButton('domain',d,`<span class="domain-code">${esc(d)}</span><strong>${esc(domLabel(d))}</strong><span class="subtle">${esc(countLabel(n))}</span>`,'domain-tile');
+  }).join('');
+  $('ovRecent').innerHTML = [...D.skills].sort((a,b) => b.mtime.localeCompare(a.mtime)).slice(0,5)
+    .map(s => dataButton('skill', s.name, `<time class="meta">${esc(s.mtime)}</time><strong>${esc(note(s,'title'))}</strong><span class="subtle">${esc(domLabel(s.domain))} ↗</span>`, 'recent')).join('');
+  $('ovSkills').innerHTML = D.skills.map(s => card(s)).join('');
+  $('ovExt').innerHTML = D.external.map(x => `<article class="card ext-card"><h3>${esc(x.name)}</h3>
+    <p>${esc(x['desc_' + lang])}</p><p>${esc(x.author)} · <a href="${esc(x.license_url)}">${esc(x.license)}</a></p>
+    <details><summary>${tx('ext_contents')}</summary><p>${esc(x.variant)}</p><ul>${x.skills.map(entry =>
+      `<li><b>${esc(entry.name)}</b> · ${esc(entry['desc_' + lang])}</li>`).join('')}</ul></details>
+    <a href="${esc(x.repo)}">${tx('original')} ↗</a></article>`).join('');
+}
+function renderDomains() {
+  $('domainGroups').innerHTML = domains.map(d => {
+    const group = D.skills.filter(s => s.domain === d);
+    return `<h2>${esc(domLabel(d))} <small class="meta">${esc(countLabel(group.length))}</small></h2><div class="grid">${group.map(s => card(s)).join('')}</div>`;
+  }).join('');
+}
+function options(id, choices) {
+  const select = $(id), previous = select.value;
+  select.replaceChildren(...choices.map(([value,label]) => new Option(label, value)));
+  select.value = previous || '';
+}
+function renderFilters() {
+  options('fdom', [['', t('all_domains')], ...domains.map(d => [d, domLabel(d)])]);
+  options('fcat', [['', t('all_categories')], ...[...new Set(D.skills.map(s => s.category))].sort().map(c => [c,c])]);
+}
+function renderCatalog() {
+  clearTimeout(debounceId);
+  const q = $('q').value;
+  const list = searchSkills(index, q, $('fdom').value, $('fcat').value, activeTag);
+  $('catGrid').innerHTML = list.map(({skill,hits}) => card(skill,hits)).join('');
+  $('catCount').textContent = t('result_count', {a:list.length,b:D.skills.length});
+  $('empty').hidden = list.length > 0;
+  $('clear').hidden = !q;
+  $('activeTag').hidden = !activeTag;
+  $('activeTag').textContent = activeTag ? tagLabel(activeTag) + ' ×' : '';
+  if (activeTag) $('activeTag').setAttribute('aria-label', t('remove_tag',{tag:tagLabel(activeTag)}));
+}
+function resetFilters() {
+  $('q').value = $('fcat').value = $('fdom').value = activeTag = '';
+}
+function filterBy(type,value) {
+  if ($('modal').open) $('modal').close();
+  resetFilters();
+  if (type === 'domain') $('fdom').value = value;
+  else if (type === 'tag') activeTag = value;
+  else $('q').value = value;
+  activate('catalog'); renderCatalog(); $('q').focus();
+}
+function renderBench() {
+  $('benchSum').textContent = t('bench_intro', {date:D.stats.bench_date,pass:D.stats.bench_pass,b:D.stats.bench_cases});
+  $('benchBody').innerHTML = D.bench.map(c => `<tr><td>${c.id}</td><td>${esc(domLabel(c.domain))}</td>
+    <td>${esc(c.query)}</td><td>${esc(c.expect.join(' / '))} → ${esc(c.picked || t('no_route'))}
+    ${c.note ? '<div class="note">' + esc(c.note) + '</div>' : ''}</td>
+    <td class="${c.ok ? 'pass' : 'fail'}">${c.ok ? '✓ ' + tx('pass') : '× ' + tx('fail')}</td></tr>`).join('');
+}
+function renderGuide() {
+  $('quickstart').innerHTML = `<ol class="steps">
+    <li><h3>${tx('install_agent')}</h3><p>${tx('agent_text')}</p><a href="https://github.com/NousResearch/hermes-agent">${tx('agent_docs')} ↗</a>${command('hermes --version\nhermes setup')}</li>
+    <li><h3>${tx('install_skill')}</h3><p>${tx('install_text')}</p>${command(fullInstall('paper-close-reading'))}</li>
+    <li><h3>${tx('invoke')}</h3><p>${tx('invoke_text')}</p>${command('hermes')}${command(t('paper-close-reading.prompt'), 'copy_prompt')}</li></ol>
+    <h3>${tx('no_agent')}</h3><p>${tx('paste_help')} ${dataButton('skill','paper-close-reading',tx('open_sample'))}</p>`;
+  $('guideListCmd').innerHTML = command('./install.sh list');
+  $('tour').innerHTML = '<dl>' + tabs.map(id => `<dt>${dataButton('go',id,tx(id))}</dt><dd>${tx('tour_' + id)}</dd>`).join('') + '</dl>';
+  $('faq').innerHTML = ['agent','model','safe','update','manual'].map(key =>
+    `<dt>${tx('faq_' + key + '_q')}</dt><dd>${tx('faq_' + key + '_a')}</dd>`).join('');
+  const glossary = {skill:'term_skill', agent:'term_agent', trigger:'term_trigger', domain:'domain', bench:'bench',dep:'term_dep'};
+  $('glossary').innerHTML = Object.entries(glossary).map(([key,label]) =>
+    `<dt>${tx(label)}</dt><dd>${tx('def_' + key)}</dd>`).join('');
+}
+function openSkill(name) {
+  const s = skillByName.get(name);
+  if (!s) return;
+  const modal = $('modal');
+  const changed = activeSkill !== name || !modal.open;
+  activeSkill = name;
+  $('mTitle').textContent = note(s,'title');
+  $('mSlug').textContent = s.name + ' · ' + domLabel(s.domain) + ' · ' + s.category;
+  $('mMeta').textContent = t('meta_line', {path:s.rel_path,date:s.mtime,words:s.words});
+  const prompts = s.triggers.map(p => '<li>' + esc(p) + '</li>').join('');
+  const related = s.related.map(n => dataButton('skill', n, esc(n) + ' ↗','tag')).join('');
+  $('mExtras').innerHTML = `<p>${esc(s.description)}</p><div class="primer"><h3>${tx('try_prompt')}</h3>
+    ${command(note(s,'prompt'),'copy_prompt')}${prompts ? `<details><summary>${tx('bench_triggers')}</summary><ul>${prompts}</ul></details>` : ''}</div>
+    <h3>${tx('run')}</h3><p>${esc(note(s,'run'))}</p><h3>${tx('prereq')}</h3>
+    <p>${tx(s.tags.length ? 'prereq_note' : 'no_tags')}</p>${s.tags.map(tag => tagButton(tag,esc(tagLabel(tag)))).join('')}
+    <h3>${tx('pitfall')}</h3><p>${esc(note(s,'pitfall'))}</p>
+    <h3>${tx('use_case')}</h3><p>${esc(s['use_case_' + lang])}</p>
+    ${related ? '<h3>' + tx('related') + '</h3>' + related : ''}`;
+  const dest = '$HOME/.hermes/skills/' + s.rel_path.slice(0,-'/SKILL.md'.length);
+  const single = `mkdir -p "${dest}" && curl -fsSL "${s.raw}" -o "${dest}/SKILL.md"`;
+  $('mInstall').innerHTML = `<h2>${tx('get_skill')}</h2>
+    <details class="fold"><summary>${tx('install_full')}</summary><p>${tx('install_full_note')}</p>${command(fullInstall(name))}</details>
+    <details class="fold"><summary>${tx('install_md')}</summary><p>${tx('md_help')}</p>${command(single)}</details>
+    <h3>${tx('paste_read')}</h3><p>${tx('paste_help')}</p>`;
+  $('mActions').innerHTML = `<div class="actions"><button class="plain-btn" id="copyMd">${tx('copy_md')}</button>
+    <button class="plain-btn" id="downloadMd">${tx('download')}</button></div>`;
+  $('mBody').innerHTML = s.body_html;
+  $('mFoot').innerHTML = `<a href="${esc(s.raw)}">${tx('raw')}</a> · <a href="${esc(s.blob)}">${tx('source')}</a> · ${tx('license')}`;
+  if (changed) $('docFold').open = false;
+  if (!modal.open) { modal.showModal(); document.body.style.overflow = 'hidden'; }
+  if (changed) { modal.scrollTop = 0; $('mClose').focus({preventScroll:true}); }
+}
+function downloadSkill() {
+  const s = skillByName.get(activeSkill);
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([s.raw_md], {type:'text/markdown;charset=utf-8'}));
+  a.href = url; a.download = s.name + '.SKILL.md';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url),2000);
+}
+async function copyText(btn,value) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(value); ok = true; } catch {
+    const area = document.createElement('textarea');
+    area.value = value; area.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+    ($('modal').open ? $('modal') : document.body).appendChild(area);
+    area.select();
+    try { ok = document.execCommand('copy'); } catch {}
+    area.remove(); btn.focus({preventScroll:true});
+  }
+  const label = btn.dataset.resting || btn.textContent;
+  btn.dataset.resting = label;
+  btn.textContent = t(ok ? 'copied' : 'copy_failed');
+  setTimeout(() => {btn.textContent = label;},1500);
+}
+
+// Only number, title and a known lifecycle stage survive the request. All are in memory.
+const queue = {items:[], nextPage:1, busy:false, error:false, loaded:false};
+function stageFor(labels) {
+  const names = new Set(labels.map(l => l.name));
+  for (const [label,stage] of Object.entries(statusLabels).reverse()) {
+    if (names.has(label)) return stage;
+  }
+  return 'submitted';
+}
+function badge(stage) {
+  return `<span class="badge" data-stage="${stage}">${tx(stage)}</span>`;
+}
+function renderQueue() {
+  $('loadQueue').disabled = queue.busy;
+  $('loadQueue').textContent = t(queue.loaded ? 'refresh' : 'load_queue');
+  $('moreQueue').hidden = !queue.loaded || !queue.nextPage;
+  $('moreQueue').disabled = queue.busy;
+  let message;
+  if (queue.busy) message = t('queue_loading');
+  else if (queue.error) message = t('queue_error');
+  else if (!queue.loaded) message = t('queue_idle');
+  else if (!queue.items.length && !queue.nextPage) message = t('queue_empty');
+  else message = t('queue_ok',{n:queue.items.length}) + (queue.nextPage ? ' ' + t('queue_partial') : '');
+  $('queueStatus').textContent = message;
+  $('queueList').innerHTML = queue.items.map(({number,title,stage}) =>
+    `<li>${badge(stage)} <a href="${repo}/issues/${number}">#${number} · ${esc(title)}</a></li>`).join('');
+}
+async function loadQueue(page) {
+  if (queue.busy || !page) return;
+  queue.busy = true; queue.error = false; renderQueue();
+  let timer;
+  try {
+    const controller = new AbortController();
+    timer = setTimeout(() => controller.abort(), 9000);
+    const response = await fetch('https://api.github.com/repos/hl549/skills-lab/issues?state=open&labels=skill-submission&per_page=30&page=' + page,
+      {credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer', signal:controller.signal});
+    if (!response.ok) throw new Error();
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error();
+    const items = rows.filter(r => !r.pull_request && Number.isSafeInteger(r.number) && typeof r.title === 'string')
+      .map(r => ({number:r.number, title:r.title, stage:stageFor(r.labels || [])}));
+    const merged = new Map((page === 1 ? [] : queue.items).map(r => [r.number,r]));
+    for (const r of items) merged.set(r.number,r);
+    queue.items = [...merged.values()];
+    const links = response.headers.get('link');
+    queue.nextPage = (links ? links.includes('rel="next"') : rows.length === 30) ? page + 1 : 0;
+    queue.loaded = true;
+  } catch { queue.error = true; }
+  finally { clearTimeout(timer); queue.busy = false; renderQueue(); }
+}
+function renderReview() {
+  $('lifecycle').innerHTML = stages.map(s => `<li>${badge(s)} ${tx('stage_' + s)}</li>`).join('');
+  $('criteria').innerHTML = ['trigger','repeat','privacy','license','value','domain']
+    .map(key => '<li>' + tx('check_' + key) + '</li>').join('');
+  renderQueue();
+}
+function applyLang() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = 'Skills Lab · ' + t('hero_title');
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label',t(el.dataset.i18nLabel));
+  for (const el of document.querySelectorAll('[data-i18n-ph]')) el.placeholder = t(el.dataset.i18nPh);
+  for (const el of document.querySelectorAll('[data-lang]')) el.setAttribute('aria-pressed',String(el.dataset.lang === lang));
+  $('updated').textContent = t('updated',{date:D.stats.generated});
+  renderOverview(); renderDomains(); renderFilters(); renderCatalog(); renderBench(); renderGuide(); renderReview();
+  if ($('modal').open && activeSkill) openSkill(activeSkill);
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const data = btn.dataset;
+  if (data.go) activate(data.go);
+  else if (data.lang) {
+    lang = data.lang; try { localStorage.setItem('skillsLabLang',lang); } catch {}
+    applyLang();
+  } else if (data.skill) openSkill(data.skill);
+  else if (data.tag) filterBy('tag',data.tag);
+  else if (data.domain) filterBy('domain',data.domain);
+  else if (data.example) filterBy('example',data.example);
+  else if (btn.hasAttribute('data-copy-prev')) copyText(btn,btn.previousElementSibling.textContent);
+  else if (btn.id === 'copyMd') copyText(btn,skillByName.get(activeSkill).raw_md);
+  else if (btn.id === 'downloadMd') downloadSkill();
+  else if (btn.id === 'mClose') $('modal').close();
+  else if (btn.id === 'loadQueue') loadQueue(1);
+  else if (btn.id === 'moreQueue') loadQueue(queue.nextPage);
+  else if (['clear','reset','activeTag'].includes(btn.id)) {
+    if (btn.id === 'reset') resetFilters();
+    else if (btn.id === 'activeTag') activeTag = '';
+    else $('q').value = '';
+    renderCatalog(); $('q').focus();
+  }
+});
+$('modal').addEventListener('close', () => {document.body.style.overflow = ''; activeSkill = null;});
+$('modal').addEventListener('click', e => {
+  if (e.target !== $('modal')) return;
+  const r = $('modal').getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('modal').close();
+});
+$('q').addEventListener('input', () => {
+  clearTimeout(debounceId); debounceId = setTimeout(renderCatalog,120);
+});
+for (const id of ['fdom','fcat']) $(id).addEventListener('change',renderCatalog);
+document.addEventListener('keydown', e => {
+  if (e.isComposing || e.ctrlKey || e.altKey || e.metaKey || $('modal').open) return;
+  if (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable=true]')) {
+    e.preventDefault(); activate('catalog'); $('q').focus(); $('q').select();
+  } else if (e.key === 'Escape' && activeTab === 'catalog' && $('q').value) {
+    e.preventDefault(); $('q').value = ''; renderCatalog(); $('q').focus();
+  }
+});
+function locationTab() {
+  if ($('modal').open) $('modal').close();
+  activate(location.hash.slice(1),{focus:false,historyEntry:false});
+}
+window.addEventListener('hashchange',locationTab);
+window.addEventListener('popstate',locationTab);
+applyLang();
+locationTab();

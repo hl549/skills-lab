@@ -1,0 +1,81 @@
+# key	English	中文
+literature-review-pipeline.title	Build a literature review from a seed paper	从种子论文建立综述文献池
+literature-review-pipeline.run	Start with a paper and a scope. Gather candidates, screen them against the same criteria, then assemble a table with evidence for the shortlist.	从一篇论文和研究范围出发，收集候选文献，按统一标准筛选，并为入选论文整理证据表。
+literature-review-pipeline.pitfall	Mark which papers were read in full. An abstract alone cannot support a full-text extraction.	记录哪些论文已阅读全文，仅凭摘要无法完成全文证据提取。
+literature-review-pipeline.prompt	Use this seed paper to find recent papers on bubbly flow and make a screening table.	从这篇种子论文出发，找近年的气泡流研究，整理成筛选表。
+lit-fulltext-enrich-audit.title	Check a literature table against the full texts	用全文证据核对文献表
+lit-fulltext-enrich-audit.run	Supply the table and paper identifiers. The workflow locates available full texts, traces claims to passages and reconciles two audits.	提供文献表和论文编号，流程会查找可用全文，把论断对应到段落，并核对两轮审查结果。
+lit-fulltext-enrich-audit.pitfall	Keep unavailable articles marked as abstract-only and retain the source for every corrected cell.	对无法获取全文的文章保留「仅摘要」标记，并为每个修正的单元格注明来源。
+lit-fulltext-enrich-audit.prompt	Check the claims in this literature table against the full papers and flag missing evidence.	请用论文全文核对这张综述表中的论断，标出缺少证据的条目。
+openalex-bulk-retrieval.title	Collect a topic’s papers into one dataset	批量收集某个主题的论文
+openalex-bulk-retrieval.run	Set a query and year range, collect pages of records, then deduplicate the results and check coverage.	设定检索式和年份范围，逐页获取记录，最后去重并检查覆盖情况。
+openalex-bulk-retrieval.pitfall	Check current API access and paging limits. A successful first page can hide a truncated search.	先确认当前接口权限和翻页限制；首页成功仍可能出现后续结果截断。
+openalex-bulk-retrieval.prompt	Collect papers on bubble dynamics from OpenAlex for the last ten years and check for duplicates.	从 OpenAlex 收集近十年的气泡动力学论文，检查重复记录。
+paper-close-reading.title	Turn one paper into evidence-backed notes	把一篇论文整理成有出处的精读笔记
+paper-close-reading.run	Give the agent a paper and a research question. It reads the methods, traces claims to pages or figures and writes a structured digest.	提供论文和研究问题，逐项分析方法，将结论对应到页码或图表，再输出结构化笔记。
+paper-close-reading.pitfall	Record the paper version and pages read. Label your interpretation separately from the authors’ claims.	记录论文版本和已读页码，并区分自己的推断与作者的结论。
+paper-close-reading.prompt	Read this paper with me. Which assumptions matter, and where is the evidence?	一起精读这篇论文：哪些假设最重要，证据在哪一页？
+bubble-plume-sim.title	Run and check a bubble-plume simulation	运行并校验气泡羽流模拟
+bubble-plume-sim.run	Specify the geometry and flow conditions, run a baseline and compare plume behaviour with reference results.	指定几何尺寸和流动条件，运行基准算例，并将羽流行为与参考结果比较。
+bubble-plume-sim.pitfall	Confirm units, solver availability and run completion before interpreting a partial output.	解读结果前确认单位、求解器可用性和运行完成状态。
+bubble-plume-sim.prompt	Estimate the rise speed of a bubble plume in this tank and check the baseline run.	估算这个水槽中气泡羽流的上升速度，并检查基准算例。
+monte-carlo-verification.title	Test an expected value by simulation	用模拟验证期望值
+monte-carlo-verification.run	Define the random experiment, repeat it with a recorded seed and compare the estimate and its uncertainty to the claim.	定义随机实验，记录随机种子并重复模拟，将估计值及其不确定度与原论断比较。
+monte-carlo-verification.pitfall	Make the simulated stopping rule match the real experiment or the estimate can be biased.	模拟的停止条件要与实际实验一致，否则估计值可能有偏。
+monte-carlo-verification.prompt	Simulate this stopping rule and check whether my expected waiting time is plausible.	按这个停止条件做模拟，验证我算出的期望等待时间是否合理。
+scientific-figures.title	Make a figure that stays readable on a slide	绘制投影时仍清晰的科研图
+scientific-figures.run	Provide the data and target size. The workflow builds the figure, exports it and checks the layout at the intended scale.	提供数据和目标尺寸，生成并导出图形，然后按实际展示尺寸检查排版。
+scientific-figures.pitfall	Check the exported figure for clipped labels, crowded legends and unreadable units.	检查导出的成图，确认标签未截断、图例未遮挡、单位清晰可辨。
+scientific-figures.prompt	Plot this velocity field for a 16:9 slide and check whether the labels collide.	把这组速度场绘成适合 16:9 幻灯片的图，检查文字是否重叠。
+artifact-review.title	Audit the facts and visuals in a deliverable	核查报告或幻灯片中的事实与图表
+artifact-review.run	Provide the artifact and its sources. The review compares claims to evidence, inspects the rendered pages and records findings.	提供成品和来源材料，逐项核对数据与论断，检查渲染后的页面并记录问题。
+artifact-review.pitfall	Open the rendered output. Text extraction alone can miss an overlapping chart title.	打开实际渲染的成品；只提取文字可能漏掉重叠的图表标题。
+artifact-review.prompt	Check these slides against the source table and point out any misleading figures.	对照原始数据表核查幻灯片，标出可能误导读者的图。
+xlsx-workflows.title	Edit a workbook and preserve its formatting	修改工作簿并保留原有格式
+xlsx-workflows.run	Inspect the input workbook, apply changes to a copy and reopen the result to check rows, links and styles.	检查输入工作簿，在副本上修改并重新打开，核对行数、链接和样式。
+xlsx-workflows.pitfall	Keep the source workbook. Reopening the output helps catch lost links or changed themes.	保留源工作簿，重新打开导出文件以排查链接丢失和主题变化。
+xlsx-workflows.prompt	Update these rows without changing the workbook theme, then verify the result.	更新这些行，保留工作簿主题，完成后重新打开验证。
+cjk-pdf-reports.title	Typeset a readable bilingual PDF report	排版清晰的中英双语 PDF 报告
+cjk-pdf-reports.run	Convert the report to a paginated PDF with CJK fonts, then inspect page breaks, text and tables.	使用中日韩字体将报告排成分页 PDF，再检查分页、文字和表格。
+cjk-pdf-reports.pitfall	Inspect the rendered Chinese glyphs and test long tables near page boundaries.	查看渲染后的中文字形，重点检查跨页长表。
+cjk-pdf-reports.prompt	Make a bilingual PDF from these lab notes and check each page for clipped tables.	把实验笔记做成双语 PDF，逐页检查表格是否被截断。
+presentation-workflows.title	Build and verify a research slide deck	制作并核验科研幻灯片
+presentation-workflows.run	Use a brief or reference slides to outline the talk, build editable slides and inspect the rendered deck.	根据提纲或参考幻灯片组织讲述顺序，生成可编辑幻灯片并检查成品。
+presentation-workflows.pitfall	Check slides at presentation size and verify figures against their sources.	按实际演示尺寸检查幻灯片，并对照来源核实图表。
+presentation-workflows.prompt	Build a short lab talk from these results and check the exported slides.	用这组结果制作一份简短的组会报告，再检查导出的幻灯片。
+lab-equipment-procurement.title	Compare equipment quotes on the same terms	用一致的条件比较设备报价
+lab-equipment-procurement.run	Specify the measurement requirements and region. Compare compatible equipment, source links, prices and terms side by side.	明确测量需求和地区，将兼容设备的来源链接、价格和条款并排列出。
+lab-equipment-procurement.pitfall	Check interfaces, accessories, VAT and lead times before comparing totals.	比较总价前核对接口、配件、增值税及交期。
+lab-equipment-procurement.prompt	Compare these two camera quotes for our experiment, including accessories and lead time.	根据实验要求对比两份相机报价，把配件和交期也列出来。
+retail-price-lookup.title	Check a current price against its source	核实商品的当前价格
+retail-price-lookup.run	Identify the exact item or route and region, look up the price and record the source and time checked.	确认具体型号或路线及地区，查找价格并记录来源和查询时间。
+retail-price-lookup.pitfall	Match the exact variant and currency. Mark an unconfirmed price as unknown.	核对具体规格和币种；无法确认的价格标记为未知。
+retail-price-lookup.prompt	Check the current UK price of this exact camera model and link the listing.	查这个相机型号在英国的当前价格，附上对应商品页链接。
+delivery-bundle.title	Package finished outputs for handover	整理可交付的成品文件
+delivery-bundle.run	Select the final files, assemble a delivery directory and verify its contents before sharing transfer instructions.	选择最终文件，建立交付目录，核对内容后生成传输说明。
+delivery-bundle.pitfall	Check the manifest for intermediate files and private inputs before handing it over.	交付前检查清单，排除中间文件和私人输入材料。
+delivery-bundle.prompt	Bundle only the final figures and report, then give me the transfer instructions.	只打包最终图表和报告，并给出传输说明。
+wechat-delivery.title	Prepare and verify a WeChat file batch	准备并核验微信文件批次
+wechat-delivery.run	Build a file list, check transport limits and verify delivery receipts for the approved destination.	建立文件清单，检查渠道限制，并核对已确认接收方的送达回执。
+wechat-delivery.pitfall	Confirm the recipient and check receipts before retrying a partial send.	先确认接收方，部分发送失败时核对回执再重试。
+wechat-delivery.prompt	Prepare this batch of figures for WeChat and tell me which files need attention.	为微信发送准备这批图片，告诉我哪些文件需要处理。
+hermes-messaging-gateway.title	Check a Hermes messaging connection	检查 Hermes 消息渠道连接
+hermes-messaging-gateway.run	Inspect the installed adapter and selected profile, confirm pairing and check the authorized message path.	检查已安装的适配器和当前配置，确认配对状态并检查已授权的消息路径。
+hermes-messaging-gateway.pitfall	Keep pairing codes and tokens private. Check the installed adapter’s help for version-specific behaviour.	配对码和令牌仅供本人使用；根据已安装适配器的帮助确认版本差异。
+hermes-messaging-gateway.prompt	Check why my Hermes messaging adapter is disconnected and show me the pairing status.	帮我检查 Hermes 消息适配器断连的原因，确认配对状态。
+hermes-model-routing.title	Inspect which model a Hermes session uses	查看 Hermes 会话正在使用的模型
+hermes-model-routing.run	Identify the active profile and effective model settings, then verify the route using the installed runtime.	确定当前配置和生效的模型设置，使用已安装的运行环境验证路由。
+hermes-model-routing.pitfall	Check the active profile and provider before changing a default shared by other sessions.	修改其他会话可能共用的默认值前，先确认当前配置和服务商。
+hermes-model-routing.prompt	Check which model this Hermes profile uses and how I can verify the route.	检查这个 Hermes 配置实际使用哪个模型，并告诉我怎样验证。
+skills-library-curation.title	Review a library for gaps and overlapping skills	检查技能库中的空缺与重复
+skills-library-curation.run	Inventory the library, group skills by workflow and use routing cases to verify changes to descriptions or domain mapping.	盘点技能库，按工作流程分组，并用路由用例验证描述和域映射的修改。
+skills-library-curation.pitfall	Check changes against every domain. A better match in one domain can introduce a regression in another.	修改后检查所有域；某一域匹配改善也可能导致另一域退化。
+skills-library-curation.prompt	Audit this skills library for duplicate workflows and test the proposed routing changes.	审查技能库中重复的流程，并测试拟议的路由修改。
+scotland-yard-sim.title	Compare strategies in a pursuit board game	在追踪棋盘游戏中对比策略
+scotland-yard-sim.run	Check the simulator and rule set, run controlled batches and compare outcomes across strategies.	核对模拟器和游戏规则，分批运行受控实验，并对比各策略的结果。
+scotland-yard-sim.pitfall	Record rule variants and seeds so that strategy comparisons use the same conditions.	记录规则变体和种子，确保各策略在一致的条件下比较。
+scotland-yard-sim.prompt	Run a Scotland Yard simulation and compare these detective strategies under the same rules.	运行一组苏格兰场模拟，在相同规则下对比这两种侦探策略。
+board-game-analysis.title	Estimate game odds and evaluate strategies	估算桌游概率并评估策略
+board-game-analysis.run	Write down the rules, check the game engine and compare simulated outcomes or search-based moves.	写明规则，检查游戏引擎，并对比模拟结果或搜索得到的走法。
+board-game-analysis.pitfall	Check that a simulated round ends under the same conditions as the real game.	确认模拟回合的结束条件与实际游戏一致。
+board-game-analysis.prompt	Estimate the expected score per round for this board game using these rules.	按这套桌游规则估算每轮的期望得分。

@@ -1,67 +1,95 @@
-name: "技能提案 Skill proposal"
-description: "提交新技能、修改建议或踩坑补充（维护者审核后合入库并更新分享页）"
+name: 技能提案 · Skill proposal
+description: Propose or improve a research workflow without using Git / 无需 Git 即可投稿或改进技能。
 title: "[skill] "
+labels: ["skill-submission", "submitted"]
 body:
   - type: markdown
     attributes:
       value: |
-        谢谢提交！请按下面的表单填写，维护者会审核、验证触发词后合入技能库。
-
-        ⚠️ 本仓库公开，**不要提交敏感信息**（供应商报价、账号、未发表数据）。
+        Write in Chinese or English. A small reproducible example is enough.
+        可用中文或英文填写。请使用可公开的小样本，移除密钥、私人路径、报价和未发表数据。
+        Remove credentials, personal paths, private quotes and unpublished data.
   - type: dropdown
     id: kind
     attributes:
-      label: 类型
+      label: Proposal type / 提案类型
       options:
-        - 新增技能
-        - 修改 / 纠错现有技能
-        - 其他建议
+        - New skill / 新技能
+        - Improvement or correction / 修改或纠错
+        - Promote an existing lab skill / 推荐已有技能入选
     validations:
       required: true
   - type: input
     id: skill_name
     attributes:
-      label: 技能名称（英文小写 + 连字符；修改类填现有技能名）
-      placeholder: "例如: piv-calibration-helper"
+      label: Skill name / 技能名
+      placeholder: paper-evidence-ledger
+    validations:
+      required: true
   - type: dropdown
     id: domain
     attributes:
-      label: 主域（新技能必填）
-      description: "lit 文献 / sim 模拟 / fig 图表数据 / write 写作 / procure 采购 / deliver 交付 / platform 平台 / games 侧项目 / generic 通用"
+      label: Primary research domain / 唯一研究主域
       options:
-        - lit
-        - sim
-        - fig
-        - write
-        - procure
-        - deliver
-        - platform
-        - games
-        - generic
-        - 不确定
+        - lit · Literature 文献
+        - sim · Simulation 模拟
+        - fig · Figures and data 图表与数据
+        - write · Writing 写作
+        - procure · Procurement 采购
+        - deliver · Delivery 交付
+        - platform · Platform 平台
+        - games · Side projects 侧项目
     validations:
       required: true
   - type: textarea
-    id: trigger
+    id: problem
     attributes:
-      label: 一句话触发描述（Use when ...）
-      description: 什么场景下应该调用这个技能？尽量具体，避免与现有技能触发词冲突。
-      placeholder: "Use when ..."
+      label: Problem and intended output / 要解决的问题和预期产出
+    validations:
+      required: true
+  - type: textarea
+    id: triggers
+    attributes:
+      label: Trigger phrases / 触发例句
+      description: Give an example in your own words / 写一句你实际会说的话。
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 详细规程（步骤 / 常见坑 / 验证方法）
-      placeholder: |
-        步骤:
-        1. ...
-        2. ...
-
-        坑:
-        - ...
-
-        验证:
-        - ...
+      label: Steps and example input / 步骤和示例输入
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How to verify the result / 如何验证结果
+    validations:
+      required: true
+  - type: textarea
+    id: pitfalls
+    attributes:
+      label: Common pitfalls / 常见易错点
+    validations:
+      required: true
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependencies / 依赖
+      description: List tools, files or permissions, or write “none” / 列出工具、文件、权限或填写「无」。
+    validations:
+      required: true
+  - type: textarea
+    id: license
+    attributes:
+      label: License and attribution / 许可与署名
+      description: Confirm permission to share under CC BY 4.0 and credit sources. Third-party CC BY-NC 4.0 projects are links only. / 确认可按 CC BY 4.0 分享并注明来源。第三方 CC BY-NC 4.0 项目仅限链接。
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Author contact / 作者联系
+      description: Your public GitHub handle or “reply here” is enough / 填公开用户名或「本议题回复」即可。
     validations:
       required: true

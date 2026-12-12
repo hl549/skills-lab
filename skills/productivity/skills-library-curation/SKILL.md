@@ -132,6 +132,8 @@ is never mirrored, links + attribution only), bilingual 中/EN UI via
 data-i18n + localStorage, 使用指南 tab (about / how to use / how to submit /
 LLM compat / rules). Pages itself may 404 .md paths — blob links are what matter.
 
+**v5 machine-readability & usability (2026-12-08)**: build_share_page.py also writes `~/skills_audit/skills_library_index.json` (publish.sh copies → site-root `skills.json`: name/category/domain/description/tags/triggers/related/last_updated/blob+raw URLs/license/third-party rules/install hints — no body text). Static repo-root files: `llms.txt` (agent entry point + fetch rules), `install.sh` (`list` / `--dest DIR names...`, preserves category/name layout, diff-tested), `LICENSE` (CC BY 4.0 notice; third-party CC-BY-NC stays link-only). `share_select.json` gained `related` (cross-link chips, filtered to curated names) and `use_case` {zh,en} (real-practice one-liners). Modal extras per skill: triggers = ≤3 bench-case queries whose `expect` contains the skill (real historical requests — same privacy posture as the bench tab), clickable related chips, 复制全文/下载 .md (`raw_md` embedded in curated mode only; clipboard API + execCommand fallback), install command boxes (git-clone full + curl single-file, default `$HOME/.hermes/skills` with replace-your-dir note), raw .md link. Dependency tags click-to-filter (setTagFilter → catalog tab). Overview gained Recently-updated top-5 by SKILL.md mtime. Verify flow: py_compile → payload JSON parse → browser openModal/setLang/setTagFilter checks → publish → live md5 poll + curl 200 on skills.json/llms.txt/install.sh/raw SKILL.md.
+
 **Curated subset (v3, 2026-12-07)**: the site shows only the 20 non-generic
 custom skills listed in `scripts/share_select.json` (user wants ≤20, minus
 agent-bundled). Classification source of truth: `.bundled_manifest` in the
@@ -143,11 +145,12 @@ dirs (publish.sh copies per-skill, preserving category/name layout). Swap
 members by editing share_select.json + republishing; the bench tab keeps the
 full-library 54-case scope with an explicit note.
 
-- Publish (one command): `bash ~/skills_site/publish.sh` — rebuild page →
-  rebuild curated mirror → generalize personal absolute paths to `~` in the
-  mirror copy only (step 2b; local library untouched) → commit → push;
-  Pages live in ~1–2 min (poll md5 against local index.html, not just
-  HTTP 200).
+- Publish (one command): `bash ~/skills_site/publish.sh` — rebuild page +
+  skills.json index → rebuild curated mirror → generalize personal absolute
+  paths to `~` in the mirror copy only (step 2b; local library untouched) →
+  commit → push; Pages live in ~1–2 min (poll md5 against local index.html,
+  not just HTTP 200). `llms.txt` / `install.sh` / `LICENSE` are static repo
+  files — edit and commit directly; publish.sh's `git add -A` picks them up.
 - Contribution channel: Issues「技能提案」structured form
   (`.github/ISSUE_TEMPLATE/skill-proposal.yml`, blank issues disabled);
   merge after review + trigger verification, rerun the routing bench, republish.

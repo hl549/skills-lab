@@ -18,6 +18,7 @@ try {
   if (['zh','en'].includes(saved)) lang = saved;
 } catch {}
 let activeTab = 'overview', activeTag = '', activeSkill = null, debounceId;
+let catalogHits = new Map();
 const t = (key, values = {}) => D.i18n[lang][key].replace(/\{(\w+)\}/g, (m,k) => values[k] ?? m);
 const tx = (key, values) => esc(t(key, values));
 const note = (s, key) => t(s.name + '.' + key);
@@ -57,21 +58,15 @@ function renderStats() {
 }
 function card(s, hits=[]) {
   const highlighted = value => markedText(value, hits.filter(h => h.field.lower === value.toLowerCase()), esc);
-  const title = note(s,'title'), dom = domLabel(s.domain);
-  const visible = new Set([title, dom, s.name, s.category, s.description, ...s.tags.map(tagLabel)].map(text => text.toLowerCase()));
-  const other = [...new Set(hits.map(h => h.field))].filter(f => !visible.has(f.lower));
-  const snippets = other.map(f =>
-    `<p class="note"><b>${tx('match_' + f.kind)}</b> · ${highlighted(f.text)}</p>`).join('');
-  return `<article class="card"><div class="domain-code">${highlighted(dom)}</div>
-    <h3>${dataButton('skill', s.name, highlighted(title), 'open')}</h3>
-    <div class="slug">${highlighted(s.name)} · ${highlighted(s.category)}</div><p>${highlighted(s.description)}</p>${snippets}
-    <div>${s.tags.map(tag => tagButton(tag, highlighted(tagLabel(tag)))).join('')}</div></article>`;
+  return `<article class="card"><h3>${dataButton('skill', s.name, highlighted(note(s,'title')), 'open')}</h3>
+    <p>${highlighted(s['use_case_' + lang])}</p>
+    <div class="tags">${s.tags.map(tag => tagButton(tag, highlighted(tagLabel(tag)))).join('')}</div></article>`;
 }
 function renderOverview() {
   renderStats();
   $('ovGrid').innerHTML = domains.map(d => {
     const n = D.skills.filter(s => s.domain === d).length;
-    return dataButton('domain',d,`<span class="domain-code">${esc(d)}</span><strong>${esc(domLabel(d))}</strong><span class="subtle">${esc(countLabel(n))}</span>`,'domain-tile');
+    return dataButton('domain',d,`<strong>${esc(domLabel(d))}</strong><span class="subtle">${esc(countLabel(n))}</span>`,'domain-tile');
   }).join('');
   $('ovRecent').innerHTML = [...D.skills].sort((a,b) => b.mtime.localeCompare(a.mtime)).slice(0,5)
     .map(s => dataButton('skill', s.name, `<time class="meta">${esc(s.mtime)}</time><strong>${esc(note(s,'title'))}</strong><span class="subtle">${esc(domLabel(s.domain))} ↗</span>`, 'recent')).join('');
@@ -101,6 +96,7 @@ function renderCatalog() {
   clearTimeout(debounceId);
   const q = $('q').value;
   const list = searchSkills(index, q, $('fdom').value, $('fcat').value, activeTag);
+  catalogHits = new Map(list.map(({skill,hits}) => [skill.name,hits]));
   $('catGrid').innerHTML = list.map(({skill,hits}) => card(skill,hits)).join('');
   $('catCount').textContent = t('result_count', {a:list.length,b:D.skills.length});
   $('empty').hidden = list.length > 0;
@@ -150,6 +146,12 @@ function openSkill(name) {
   $('mTitle').textContent = note(s,'title');
   $('mSlug').textContent = s.name + ' · ' + domLabel(s.domain) + ' · ' + s.category;
   $('mMeta').textContent = t('meta_line', {path:s.rel_path,date:s.mtime,words:s.words});
+  const hits = activeTab === 'catalog' ? catalogHits.get(name) || [] : [];
+  const fields = [...new Set(hits.map(h => h.field))];
+  $('matchFold').hidden = !fields.length;
+  if (changed) $('matchFold').open = false;
+  $('mMatches').innerHTML = fields.map(f =>
+    `<p class="note"><b>${tx('match_' + f.kind)}</b> · ${markedText(f.text,hits.filter(h => h.field === f),esc)}</p>`).join('');
   const prompts = s.triggers.map(p => '<li>' + esc(p) + '</li>').join('');
   const related = s.related.map(n => dataButton('skill', n, esc(n) + ' ↗','tag')).join('');
   $('mExtras').innerHTML = `<p>${esc(s.description)}</p><div class="primer"><h3>${tx('try_prompt')}</h3>
@@ -171,7 +173,12 @@ function openSkill(name) {
   $('mFoot').innerHTML = `<a href="${esc(s.raw)}">${tx('raw')}</a> · <a href="${esc(s.blob)}">${tx('source')}</a> · ${tx('license')}`;
   if (changed) $('docFold').open = false;
   if (!modal.open) { modal.showModal(); document.body.style.overflow = 'hidden'; }
-  if (changed) { modal.scrollTop = 0; $('mClose').focus({preventScroll:true}); }
+  if (changed) { $('mScroll').scrollTop = 0; $('mClose').focus({preventScroll:true}); }
+  updateScrollHint();
+}
+function updateScrollHint() {
+  const pane = $('mScroll');
+  $('scrollHint').hidden = pane.scrollHeight - pane.clientHeight - pane.scrollTop <= 1;
 }
 function downloadSkill() {
   const s = skillByName.get(activeSkill);
@@ -290,6 +297,10 @@ document.addEventListener('click', e => {
   }
 });
 $('modal').addEventListener('close', () => {document.body.style.overflow = ''; activeSkill = null;});
+$('mScroll').addEventListener('scroll',updateScrollHint,{passive:true});
+const modalSize = new ResizeObserver(updateScrollHint);
+modalSize.observe($('mScroll'));
+modalSize.observe(document.querySelector('.dialog-in'));
 $('modal').addEventListener('click', e => {
   if (e.target !== $('modal')) return;
   const r = $('modal').getBoundingClientRect();
@@ -298,11 +309,24 @@ $('modal').addEventListener('click', e => {
 $('q').addEventListener('input', () => {
   clearTimeout(debounceId); debounceId = setTimeout(renderCatalog,120);
 });
+$('taskSearch').addEventListener('submit', e => {
+  e.preventDefault();
+  filterBy('query',$('taskQuery').value.trim());
+});
+document.querySelector('.skip').addEventListener('click', e => {
+  e.preventDefault();
+  $('main').focus();
+});
 for (const id of ['fdom','fcat']) $(id).addEventListener('change',renderCatalog);
 document.addEventListener('keydown', e => {
   if (e.isComposing || e.ctrlKey || e.altKey || e.metaKey || $('modal').open) return;
   if (e.key === '/' && !e.target.closest('input,textarea,select,[contenteditable=true]')) {
-    e.preventDefault(); activate('catalog'); $('q').focus(); $('q').select();
+    e.preventDefault();
+    if (activeTab !== 'overview') activate('catalog');
+    const input = $(activeTab === 'overview' ? 'taskQuery' : 'q');
+    input.focus(); input.select();
+  } else if (e.key === 'Escape' && activeTab === 'overview' && e.target === $('taskQuery')) {
+    e.preventDefault(); $('taskQuery').value = '';
   } else if (e.key === 'Escape' && activeTab === 'catalog' && $('q').value) {
     e.preventDefault(); $('q').value = ''; renderCatalog(); $('q').focus();
   }

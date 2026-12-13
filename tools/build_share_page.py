@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the offline skills field guide and public catalog from the curated library."""
+import argparse
 import html as H
 import json
 import re
@@ -321,6 +322,14 @@ def build_index(curated, stats):
 
 def load_ui(curated):
     ui = {"zh": {}, "en": {}}
+    for key, en, zh in (
+        ("task_example", "Try “read a paper”", "试试「精读一篇论文」"),
+        ("task_hint", "Describe your task, then open a skill for step-by-step instructions.", "输入研究任务，打开匹配的技能查看操作步骤。"),
+        ("task_submit", "Search", "搜索"),
+        ("matched_fields", "Why this skill matched", "匹配依据"),
+        ("more_below", "↓ More below", "↓ 向下滚动查看更多"),
+    ):
+        ui["en"][key], ui["zh"][key] = en, zh
     for name in ("strings", "field_notes"):
         for row in (PAGE / f"{name}.tsv").read_text(encoding="utf-8").splitlines():
             if not row.strip() or row.startswith("#"):
@@ -336,7 +345,7 @@ def load_ui(curated):
     return ui
 
 
-def main():
+def library_payload():
     selection = json.loads(SELECT_FILE.read_text(encoding="utf-8"))
     curated, total = load_catalog(parse_domain_map(), selection["selected"])
     bench_date, cases = load_bench()
@@ -349,12 +358,28 @@ def main():
         "bench_cases": len(cases), "bench_pass": sum(bool(c["ok"]) for c in cases),
         "bench_date": bench_date, "generated": date.today().isoformat(),
     }
-    payload = {
+    return {
         "skills": curated, "bench": cases, "stats": stats,
         "labels": DOMAIN_LABELS, "labelsEn": DOMAIN_LABELS_EN,
-        "tagLabels": TAG_LABELS, "order": DOMAIN_ORDER, "i18n": load_ui(curated),
+        "tagLabels": TAG_LABELS, "order": DOMAIN_ORDER,
         "external": selection.get("external", []),
     }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--from-published", action="store_true",
+                        help="Rebuild the interface using the library snapshot in the published index.html")
+    if parser.parse_args().from_published:
+        published = (PAGE.parents[1] / "index.html").read_text(encoding="utf-8")
+        snapshot = re.search(r'<script id="data" type="application/json">(.*?)</script>', published, re.S)
+        if not snapshot:
+            raise ValueError("Missing published library snapshot")
+        payload = json.loads(snapshot[1])
+    else:
+        payload = library_payload()
+    curated, stats = payload["skills"], payload["stats"]
+    payload["i18n"] = load_ui(curated)
     page = (PAGE / "site.html").read_text(encoding="utf-8")
     # Give the first paint and HTML readers the default language before JS starts.
     page = re.sub(r'(<([a-z][a-z0-9]*)\b[^<>]*? data-i18n="([^"]+)"[^<>]*>)(?=</\2>)',
@@ -366,8 +391,8 @@ def main():
     page = page.replace("__DATA__", json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c"))
     OUT.write_text(page, encoding="utf-8")
     build_index(curated, stats)
-    print(f"Built {OUT.name} and {OUT_JSON.name}: {len(curated)}/{total} skills, "
-          f"{stats['bench_pass']}/{len(cases)} routing cases passed.")
+    print(f"Built {OUT.name} and {OUT_JSON.name}: {len(curated)}/{stats['total_library']} skills, "
+          f"{stats['bench_pass']}/{stats['bench_cases']} routing cases passed.")
 
 
 if __name__ == "__main__":

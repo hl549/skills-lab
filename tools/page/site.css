@@ -25,7 +25,7 @@ a:hover,button:hover,summary:hover {text-decoration:underline;text-underline-off
 .mast,.mast-actions,.nav,.actions,.section-head,.dialog-bar,footer,footer>div,.stats {display:flex;align-items:center;gap:1rem}
 .mast {min-height:var(--mast);justify-content:space-between;border-bottom:1px solid var(--line)}
 .brand {display:inline-flex;align-items:center;gap:.55rem;font:700 var(--section)/1 var(--serif);letter-spacing:-.04em;white-space:nowrap}
-.book {width:.6em;height:.78em;border:1.5px solid currentColor;border-inline-start:4px double currentColor;border-radius:2px;color:var(--green)}
+.book {display:inline-block;width:.8em;height:1em;border:1.5px solid currentColor;border-radius:2px;color:var(--green);background:linear-gradient(to right,transparent 18%,currentColor 18%,currentColor 34%,transparent 34%)}
 .nav {gap:clamp(.8rem,2vw,1.8rem);overflow-x:auto;scrollbar-width:thin}
 .nav button,.language button,.mast-actions a {white-space:nowrap;color:var(--muted);padding:.45rem .15rem;font-size:var(--small);text-decoration:none}
 .nav [aria-current],.language [aria-pressed=true] {color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:.4em}

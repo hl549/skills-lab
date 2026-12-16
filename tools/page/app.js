@@ -72,9 +72,9 @@ function renderOverview() {
     .map(s => dataButton('skill', s.name, `<time class="meta">${esc(s.mtime)}</time><strong>${esc(note(s,'title'))}</strong><span class="subtle">${esc(domLabel(s.domain))} ↗</span>`, 'recent')).join('');
   $('ovSkills').innerHTML = D.skills.map(s => card(s)).join('');
   $('ovExt').innerHTML = D.external.map(x => `<article class="card ext-card"><h3>${esc(x.name)}</h3>
-    <p>${esc(x['desc_' + lang])}</p><p>${esc(x.author)} · <a href="${esc(x.license_url)}">${esc(x.license)}</a></p>
-    <details><summary>${tx('ext_contents')}</summary><p>${esc(x.variant)}</p><ul>${x.skills.map(entry =>
-      `<li><b>${esc(entry.name)}</b> · ${esc(entry['desc_' + lang])}</li>`).join('')}</ul></details>
+    <p>${esc(x['desc_' + lang])}</p><p>${esc(x.author)} · <a href="${esc(x.license_url)}">${esc(x.license)}</a> · ${esc(x.variant)}</p>
+    ${x.skills.length ? `<details><summary>${tx('ext_contents')}</summary><ul>${x.skills.map(entry =>
+      `<li><b>${esc(entry.name)}</b> · ${esc(entry['desc_' + lang])}</li>`).join('')}</ul></details>` : ''}
     <a href="${esc(x.repo)}">${tx('original')} ↗</a></article>`).join('');
 }
 function renderDomains() {

@@ -31,7 +31,8 @@ Machine-friendly resources:
 
 1. Only the curated `skills/` mirror may be fetched programmatically.
 2. External/third-party entries (e.g. "Academic Research Skills",
-   CC BY-NC 4.0, © Cheng-I Wu) are LINK-ONLY: do not scrape, mirror, or
+   CC BY-NC 4.0, © Cheng-I Wu — and every other linked project, each
+   under its own license) are LINK-ONLY: do not scrape, mirror, or
    redistribute their content; always keep attribution and license.
 3. Curated skills are licensed CC BY 4.0 (see LICENSE): attribution required.
 4. Downloading a skill is not reading it — verify content before citing or

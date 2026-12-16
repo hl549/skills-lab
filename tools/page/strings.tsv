@@ -24,7 +24,7 @@ count_one	1 skill	1 个技能
 recent	Recently updated	最近更新
 curated_all	Browse the complete curated collection	展开全部精选技能
 external	External recommendations	外部推荐
-external_note	These third-party projects are linked with attribution under CC BY-NC 4.0. Visit the authors’ repositories for their content and non-commercial terms.	以下第三方项目仅以链接推荐，依 CC BY-NC 4.0 署名。请前往作者仓库查看原文及非商业使用条款。
+external_note	Third-party projects are linked with attribution; each keeps its own license — visit the authors' repositories for content and terms.	以下第三方项目仅以链接推荐并署名;各项目保留各自的许可证,原文与使用条款请以作者仓库为准。
 original	Visit the original repository	访问作者仓库
 curated	Curated skills	精选技能
 total	In the full library	全库技能

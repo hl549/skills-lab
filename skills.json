@@ -1,7 +1,7 @@
 {
  "site": "https://hl549.github.io/skills-lab/",
  "repo": "https://github.com/hl549/skills-lab",
- "generated": "2026-12-13",
+ "generated": "2026-12-16",
  "license": "CC-BY-4.0 (see LICENSE in the repo)",
  "note": "Curated skills are mirrored at skills/<category>/<name>/ in the repo (SKILL.md plus references/, scripts/, templates/).",
  "third_party": "External recommendation entries are link-only and never mirrored; comply with their own licenses (CC BY-NC 4.0: attribution, non-commercial). Do not scrape or redistribute their content.",

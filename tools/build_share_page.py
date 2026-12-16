@@ -293,7 +293,7 @@ def build_index(curated, stats):
         "note": ("Curated skills are mirrored at skills/<category>/<name>/ in the repo "
                  "(SKILL.md plus references/, scripts/, templates/)."),
         "third_party": ("External recommendation entries are link-only and never mirrored; "
-                        "comply with their own licenses (CC BY-NC 4.0: attribution, "
+                        "comply with their own licenses (e.g. CC BY-NC 4.0: attribution, "
                         "non-commercial). Do not scrape or redistribute their content."),
         "install": {
             "script": "./install.sh list | ./install.sh --dest <hermes-skills-dir> <name>...",

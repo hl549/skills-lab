@@ -73,6 +73,8 @@ input::placeholder {color:var(--muted);opacity:1}
 .tag {color:var(--muted);padding:.2rem 0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.24em}
 .tag:hover,.mast-actions a:hover,.nav button:hover {color:var(--green);text-decoration:underline}
 #ovExt {margin-top:1.25rem}
+.ext-group {margin:2.4rem 0 1.2rem}
+#ovExt > .ext-group:first-child {margin-top:.25rem}
 .field-label,.filters label span {display:block;margin-bottom:.35rem}
 .filters {gap:1rem;align-items:end;margin-top:1rem}
 select {max-width:100%;padding:.4rem;background:var(--surface);border:1px solid var(--line);border-radius:.25rem}

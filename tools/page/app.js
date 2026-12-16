@@ -71,11 +71,15 @@ function renderOverview() {
   $('ovRecent').innerHTML = [...D.skills].sort((a,b) => b.mtime.localeCompare(a.mtime)).slice(0,5)
     .map(s => dataButton('skill', s.name, `<time class="meta">${esc(s.mtime)}</time><strong>${esc(note(s,'title'))}</strong><span class="subtle">${esc(domLabel(s.domain))} ↗</span>`, 'recent')).join('');
   $('ovSkills').innerHTML = D.skills.map(s => card(s)).join('');
-  $('ovExt').innerHTML = D.external.map(x => `<article class="card ext-card"><h3>${esc(x.name)}</h3>
+  const extCard = x => `<article class="card ext-card"><h3>${esc(x.name)}</h3>
     <p>${esc(x['desc_' + lang])}</p><p>${esc(x.author)} · <a href="${esc(x.license_url)}">${esc(x.license)}</a> · ${esc(x.variant)}</p>
     ${x.skills.length ? `<details><summary>${tx('ext_contents')}</summary><ul>${x.skills.map(entry =>
       `<li><b>${esc(entry.name)}</b> · ${esc(entry['desc_' + lang])}</li>`).join('')}</ul></details>` : ''}
-    <a href="${esc(x.repo)}">${tx('original')} ↗</a></article>`).join('');
+    <a href="${esc(x.repo)}">${tx('original')} ↗</a></article>`;
+  $('ovExt').innerHTML = ['fluids', 'math', 'research', 'kg', 'eco'].map(g => {
+    const items = D.external.filter(x => x.group === g);
+    return items.length ? `<h2 class="ext-group">${esc(t('ext_group_' + g))} <small class="meta">${esc(t('ext_count', {n: items.length}))}</small></h2><div class="grid">${items.map(extCard).join('')}</div>` : '';
+  }).join('');
 }
 function renderDomains() {
   $('domainGroups').innerHTML = domains.map(d => {

@@ -58,7 +58,8 @@
           "desc_zh": "5 席模拟评审团（期刊契合度+同行评审+魔鬼代言人）",
           "desc_en": "5-seat simulated review panel (journal-fit + peer review + devil's advocate)"
         }
-      ]
+      ],
+      "group": "research"
     },
     {
       "name": "Academic Research Skills — Codex",
@@ -75,7 +76,8 @@
           "desc_zh": "Codex 原生研究套件（human-in-the-loop）",
           "desc_en": "Codex-native research suite (human-in-the-loop)"
         }
-      ]
+      ],
+      "group": "research"
     },
     {
       "name": "Foam-Agent",
@@ -86,7 +88,8 @@
       "author": "csml-rpi",
       "desc_zh": "LLM 多智能体框架,自动化 OpenFOAM CFD 工作流(case 设置→求解→后处理);大学实验室维护,有官网。",
       "desc_en": "LLM-based multi-agent framework automating OpenFOAM CFD workflows from case setup to post-processing; maintained by a university lab.",
-      "skills": []
+      "skills": [],
+      "group": "fluids"
     },
     {
       "name": "OpenReynolds",
@@ -97,7 +100,8 @@
       "author": "InviscidAI",
       "desc_zh": "开源 CFD agent:用平实英语描述气流/冷却/加热/水流,得到已求解且经校验的结果;迭代活跃。",
       "desc_en": "Open-source CFD agent: describe airflow, cooling, heating or water in plain English and get a solved, checked result; actively iterated.",
-      "skills": []
+      "skills": [],
+      "group": "fluids"
     },
     {
       "name": "NullFlux",
@@ -108,7 +112,8 @@
       "author": "LZF1111",
       "desc_zh": "开源多相流 CFD 智能体工作台,覆盖 OpenFOAM/MFIX/LBM/DEM;中文项目,方向对口气泡与多相流研究。",
       "desc_en": "Open-source multiphase-flow CFD agent workbench covering OpenFOAM, MFIX, LBM and DEM; Chinese project, on-target for bubbly/multiphase research.",
-      "skills": []
+      "skills": [],
+      "group": "fluids"
     },
     {
       "name": "sim-cli",
@@ -119,7 +124,8 @@
       "author": "svd-ai-lab",
       "desc_zh": "把任意 CAE 文件解析给 AI agent 的工具层,让通用 agent 能读懂 CAE 结果。",
       "desc_en": "Parse any CAE file for AI agents — a tool layer that lets general-purpose agents read CAE results.",
-      "skills": []
+      "skills": [],
+      "group": "fluids"
     },
     {
       "name": "FieldCraft",
@@ -130,7 +136,8 @@
       "author": "tangency-labs",
       "desc_zh": "纯 Rust clean-room 开源 CAE:参数化零件输入→经校验的有限元结果(结构/热/流体);可被 agent 操作。",
       "desc_en": "Clean-room open-source CAE in pure Rust: parametric part in, verified finite-element result out (structures, heat, fluids); agent-operable.",
-      "skills": []
+      "skills": [],
+      "group": "fluids"
     },
     {
       "name": "MetaOpenFOAM",
@@ -141,7 +148,8 @@
       "author": "Terry-cyx",
       "desc_zh": "LLM 多智能体 OpenFOAM CFD 框架(同思路早期工作;2026-04 后未更新,仅作参考)。",
       "desc_en": "LLM-based multi-agent framework for CFD with OpenFOAM (early work in the line; no updates since 2026-04 — reference only).",
-      "skills": []
+      "skills": [],
+      "group": "fluids"
     },
     {
       "name": "awesome-ai-cae",
@@ -152,7 +160,8 @@
       "author": "kimimgo",
       "desc_zh": "100+ AI-ready CAE 工具的精选排行榜(按 AI-Readiness 评分);发现型清单入口。",
       "desc_en": "Curated, ranked list of 100+ AI-ready tools for computer-aided engineering (AI-Readiness score); a discovery-list entry point.",
-      "skills": []
+      "skills": [],
+      "group": "fluids"
     },
     {
       "name": "工程流体力学助教 Skill",
@@ -163,7 +172,8 @@
       "author": "szhu994",
       "desc_zh": "工程流体力学本科助教 Agent Skill:公式速查、概念误区清单、八类题型解题模板与水头线图示规范(中文);许可未声明。",
       "desc_en": "Chinese undergraduate fluid-mechanics teaching agent skill: formula lookup, misconception lists, eight solution templates, head-line drawing norms; no license file declared.",
-      "skills": []
+      "skills": [],
+      "group": "fluids"
     },
     {
       "name": "lean4-skills",
@@ -174,7 +184,8 @@
       "author": "cameronfreer",
       "desc_zh": "面向 AI coding agent 的 Lean 4 定理证明 skill 与工作流包;与本站 SKILL.md 形态最同构。",
       "desc_en": "Lean 4 theorem-proving skill and workflow pack for AI coding agents; closest in form to this site's SKILL.md ecosystem.",
-      "skills": []
+      "skills": [],
+      "group": "math"
     },
     {
       "name": "LeanCopilot",
@@ -185,7 +196,8 @@
       "author": "lean-dojo",
       "desc_zh": "lean-dojo 出品的 Lean 定理证明 copilot;该方向经典项目,持续维护。",
       "desc_en": "LLMs as copilots for theorem proving in Lean (lean-dojo); the classic project in this line, still maintained.",
-      "skills": []
+      "skills": [],
+      "group": "math"
     },
     {
       "name": "MathCode",
@@ -196,7 +208,8 @@
       "author": "math-ai-org",
       "desc_zh": "前沿数学编码 agent(math-ai-org),覆盖数学推理与代码求解。",
       "desc_en": "MathCode: a frontier mathematical coding agent covering mathematical reasoning and code-based problem solving.",
-      "skills": []
+      "skills": [],
+      "group": "math"
     },
     {
       "name": "lean-lsp-mcp",
@@ -207,7 +220,8 @@
       "author": "oOo0oOo",
       "desc_zh": "Lean 定理证明器的 MCP server,把 Lean 能力接入任何 MCP 客户端。",
       "desc_en": "Lean theorem prover as an MCP server — bridges Lean capabilities into any MCP client.",
-      "skills": []
+      "skills": [],
+      "group": "math"
     },
     {
       "name": "PaperProof",
@@ -218,7 +232,8 @@
       "author": "Paper-Proof",
       "desc_zh": "像纸笔推导一样自然的 Lean 定理证明界面。",
       "desc_en": "A Lean theorem-proving interface that feels like pen-and-paper proofs.",
-      "skills": []
+      "skills": [],
+      "group": "math"
     },
     {
       "name": "MathModel-Skill",
@@ -229,7 +244,8 @@
       "author": "yushui2022",
       "desc_zh": "agent 原生数学建模工作流 skills(支持 Trae/Claude Code/Codex):问题解析到求解;中文作者。",
       "desc_en": "Agent-native mathematical modeling workflow skills for Trae, Claude Code and Codex, from problem parsing to solution; Chinese author.",
-      "skills": []
+      "skills": [],
+      "group": "math"
     },
     {
       "name": "vstack",
@@ -240,7 +256,8 @@
       "author": "hao-ai-lab",
       "desc_zh": "面向 coding agent 的形式化验证工作流与 skill 栈(TLA+、Z3、Apalache、TLAPS)。",
       "desc_en": "Formal verification workflow and skill stack for coding agents: TLA+, Z3, Apalache, TLAPS.",
-      "skills": []
+      "skills": [],
+      "group": "math"
     },
     {
       "name": "Math.Skill",
@@ -251,7 +268,8 @@
       "author": "Wholiver",
       "desc_zh": "通用数学推理 skill:从算术到研究级问题;规模小,备选。",
       "desc_en": "A comprehensive mathematical reasoning skill for AI assistants, from arithmetic to research-level problems; small in scale.",
-      "skills": []
+      "skills": [],
+      "group": "math"
     },
     {
       "name": "PaperSpine",
@@ -262,7 +280,8 @@
       "author": "WUBING2023",
       "desc_zh": "开源 AI4Science 技能包,面向科研 agent:文献综述、运行分析、绘制科学图表;本区星数最高。",
       "desc_en": "Open-source AI-for-Science skill pack for research agents: literature review, run analyses, make scientific figures; highest-starred entry here.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "Open-Science (AIPOCH)",
@@ -273,7 +292,8 @@
       "author": "aipoch",
       "desc_zh": "本地优先的开源 AI 科研工作台,面向可复现科学;.science 便携研究包让他人检查结果背后的证据。",
       "desc_en": "Local-first open-source AI research workbench for reproducible science; share portable .science research packages so others can inspect the evidence behind a result.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "OpenScience (Synthetic Sciences)",
@@ -284,7 +304,8 @@
       "author": "synthetic-sciences",
       "desc_zh": "目标驱动的开源科研工作台:给一个目标,它读文献、写并跑代码、做实验、写成文,全程留痕;与 AIPOCH 的 Open-Science 是两个不同项目。",
       "desc_en": "Goal-driven open research workbench: give it a goal — it reads literature, writes and runs code, runs experiments and writes up findings, every step on the record; a distinct project from AIPOCH Open-Science.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "ai-research-skills",
@@ -295,7 +316,8 @@
       "author": "WenyuChiou",
       "desc_zh": "通用 SKILL.md 科研工作流目录:文献综述、研究设计、项目记忆、稿件;与本站同格式,易互操作。",
       "desc_en": "Universal SKILL.md catalog for research workflows: literature review, research design, project memory, manuscripts; same format as this site, easy to interoperate.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "qinyan-academic-skills",
@@ -306,7 +328,8 @@
       "author": "LeonChaoX",
       "desc_zh": "187 个可安装科研 agent skills,Nature 风格写作套件(稿件打磨/同行评审/出版级图表/统计);中英双语文档。",
       "desc_en": "187 installable academic-research agent skills with a Nature-style writing suite: manuscript polishing, peer review, publication figures, statistics; bilingual EN/中文 docs.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "Nature-Paper-Skills",
@@ -317,7 +340,8 @@
       "author": "Boom5426",
       "desc_zh": "科学写作工作流 skills:起草、修订、审计、重投稿(面向 Nature 风格投稿;非 Nature 官方)。",
       "desc_en": "AI-powered scientific writing workflow skills: drafting, revising, auditing and resubmitting manuscripts (Nature-style target; not affiliated with Nature).",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "ARIS",
@@ -328,7 +352,8 @@
       "author": "wanshuiyin",
       "desc_zh": "睡觉时自动做研究:轻量 Markdown-only 自主研究 skills,跨模型评审;Hugging Face Daily Paper 日榜第一。",
       "desc_en": "Auto-Research-In-Sleep: lightweight Markdown-only skills for autonomous ML research with cross-model review; Hugging Face Daily Paper #1.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "GPT-Researcher",
@@ -339,7 +364,8 @@
       "author": "assafelovic",
       "desc_zh": "自主深度研究 agent,支持任意 LLM 与数据源;deep-research 类事实标准,活跃维护。",
       "desc_en": "Autonomous deep-research agent working with any LLM provider and any data source; the de-facto standard in this category, actively maintained.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "prometheus_core",
@@ -350,7 +376,8 @@
       "author": "idaholab (DOE-backed)",
       "desc_zh": "工程与科学分析多智能体平台(Idaho National Lab、DOE 背景联合项目);星数低但权威性高。",
       "desc_en": "Multi-agent platform for engineering and scientific analysis, built under a DOE-backed initiative (Idaho National Lab); small but authoritative.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "PaperGPT for Zotero",
@@ -361,7 +388,8 @@
       "author": "papersgpt",
       "desc_zh": "Zotero 里的 AI 研究 agent:深度研究、PDF 对话、全库检索、文献综述与 AutoPilot。",
       "desc_en": "AI research agent inside Zotero: deep research, chat with PDFs, whole-library search, literature review and AutoPilot.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "Oleafly",
@@ -372,7 +400,8 @@
       "author": "Oleafly",
       "desc_zh": "开源科研编辑器(LaTeX/Typst/Quarto/Markdown),实时协作 + AI agents。",
       "desc_en": "Open-source scientific editor for LaTeX, Typst, Quarto and Markdown with live collaboration and AI agents.",
-      "skills": []
+      "skills": [],
+      "group": "research"
     },
     {
       "name": "Anthropic Agent Skills",
@@ -383,7 +412,8 @@
       "author": "anthropics",
       "desc_zh": "Anthropic 官方 Agent Skills 公共仓库——标准 skills 长什么样的官方上游参考;API 未检测到许可字段,如实标注。",
       "desc_en": "Anthropic's public repository for Agent Skills — the official upstream reference for what a standard skill looks like; no license file detected, listed as-is.",
-      "skills": []
+      "skills": [],
+      "group": "eco"
     },
     {
       "name": "Superpowers",
@@ -394,7 +424,8 @@
       "author": "obra",
       "desc_zh": "agent skills 框架 + 软件开发方法论;生态里方法论最完整的之一,高星活跃。",
       "desc_en": "An agentic skills framework and software-development methodology; one of the most complete skill ecosystems, very active.",
-      "skills": []
+      "skills": [],
+      "group": "eco"
     },
     {
       "name": "Skills for Real Engineers",
@@ -405,7 +436,8 @@
       "author": "mattpocock",
       "desc_zh": "来自作者真实 .agents 目录的实战工程 skills;更新极勤,星数最高梯队。",
       "desc_en": "Practical engineering skills straight from the author's .agents directory; updated very actively, top-tier stars.",
-      "skills": []
+      "skills": [],
+      "group": "eco"
     },
     {
       "name": "ECC",
@@ -416,7 +448,92 @@
       "author": "affaan-m",
       "desc_zh": "agent harness 性能优化系统:skills、instincts、memory、security 与研究优先开发。",
       "desc_en": "Agent harness performance-optimization system: skills, instincts, memory, security and research-first development.",
-      "skills": []
+      "skills": [],
+      "group": "eco"
+    },
+    {
+      "name": "Graphiti",
+      "repo": "https://github.com/getzep/graphiti",
+      "author": "getzep",
+      "license": "Apache-2.0",
+      "license_url": "https://opensource.org/licenses/Apache-2.0",
+      "variant": "temporal KG · agent memory",
+      "desc_en": "Real-time temporal knowledge graphs for AI agents: facts are updated incrementally, with provenance and invalidation instead of full re-indexing.",
+      "desc_zh": "面向 AI agent 的实时时序知识图谱:事实增量更新,带来源与失效标记,不必重建索引。",
+      "skills": [],
+      "group": "kg"
+    },
+    {
+      "name": "cognee",
+      "repo": "https://github.com/topoteretes/cognee",
+      "author": "topoteretes",
+      "license": "Apache-2.0",
+      "license_url": "https://opensource.org/licenses/Apache-2.0",
+      "variant": "agent memory SDK · data→KG",
+      "desc_en": "Open-source agent memory SDK: turns any data pipeline into knowledge graphs plus vector stores for retrieval.",
+      "desc_zh": "开源 agent 记忆 SDK:把任意数据管道变成知识图谱 + 向量库,供检索使用。",
+      "skills": [],
+      "group": "kg"
+    },
+    {
+      "name": "GraphRAG",
+      "repo": "https://github.com/microsoft/graphrag",
+      "author": "microsoft",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "variant": "graph RAG · corpus→KG",
+      "desc_en": "Microsoft's modular graph-based RAG: extracts an entity/relation graph from a corpus, then answers via community summaries.",
+      "desc_zh": "微软模块化图 RAG:从语料抽取实体/关系图,再经社区摘要回答问题。",
+      "skills": [],
+      "group": "kg"
+    },
+    {
+      "name": "LightRAG",
+      "repo": "https://github.com/HKUDS/LightRAG",
+      "author": "HKUDS",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "variant": "graph RAG · EMNLP 2025",
+      "desc_en": "Simple and fast graph RAG (EMNLP 2025): dual-level retrieval over a knowledge graph plus vectors, cheap to index and run.",
+      "desc_zh": "简单快速的图 RAG(EMNLP 2025):知识图谱 + 向量双层检索,索引与运行成本低。",
+      "skills": [],
+      "group": "kg"
+    },
+    {
+      "name": "LLM Graph Builder",
+      "repo": "https://github.com/neo4j-labs/llm-graph-builder",
+      "author": "neo4j-labs",
+      "license": "Apache-2.0",
+      "license_url": "https://opensource.org/licenses/Apache-2.0",
+      "variant": "Neo4j official · web UI",
+      "desc_en": "Neo4j's official LLM pipeline: loads unstructured documents into a Neo4j graph with an entity-view web UI.",
+      "desc_zh": "Neo4j 官方 LLM 管道:非结构化文档一键写入 Neo4j 图,带实体视图 Web UI。",
+      "skills": [],
+      "group": "kg"
+    },
+    {
+      "name": "sage-wiki",
+      "repo": "https://github.com/xoai/sage-wiki",
+      "author": "xoai",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "variant": "graph memory · SKILL.md",
+      "desc_en": "Graph memory and knowledge base shared by AI agents and humans; distributed as a SKILL.md package.",
+      "desc_zh": "AI agent 与人类共用的图记忆与知识库,以 SKILL.md 包形式分发。",
+      "skills": [],
+      "group": "kg"
+    },
+    {
+      "name": "Ori-Mnemos",
+      "repo": "https://github.com/aayoawoyemi/Ori-Mnemos",
+      "author": "aayoawoyemi",
+      "license": "Apache-2.0",
+      "license_url": "https://opensource.org/licenses/Apache-2.0",
+      "variant": "local-first memory · Hermes adapter",
+      "desc_en": "Local-first persistent agent memory with a recursive memory harness; ships a Hermes adapter.",
+      "desc_zh": "本地优先的持久 agent 记忆(递归记忆框架),自带 Hermes adapter。",
+      "skills": [],
+      "group": "kg"
     }
   ],
   "related": {

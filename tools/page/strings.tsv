@@ -173,3 +173,9 @@ repo	Repository	源码仓库
 updated	Built {date}	生成于 {date}
 license	Curated skills · CC BY 4.0	精选技能 · CC BY 4.0
 ext_contents	Skills listed in the recommendation	推荐项目中的技能
+ext_group_fluids	Fluids & CFD	流体力学 / CFD
+ext_group_math	Math & Formal Methods	数学与形式化
+ext_group_research	Research Agents & Skills	科研 agent 与技能
+ext_group_kg	Knowledge Graphs & Memory	知识图谱与记忆
+ext_group_eco	Skills Ecosystem	技能生态
+ext_count	{n} entries	{n} 项

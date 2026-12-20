@@ -6,11 +6,11 @@ A good proposal describes one recurring research task and a way for someone else
 
 ## Submit through an issue · 无需 Git 的投稿方式
 
-1. Open the [skill proposal form](https://github.com/hl549/skills-lab/issues/new?template=skill-proposal.yml) with a GitHub account. Choose a new skill, a correction, or a request to curate an existing skill.
-2. Choose **one** primary research domain. Describe the problem, a natural request, the steps, dependencies, a pitfall and an observable success check. Identify the author and confirm permission to share the skill under CC BY 4.0.
+1. Open the [skill proposal form](https://github.com/hl549/skills-lab/issues/new?template=skill-proposal.yml) with a GitHub account.
+2. Give the skill name and a short introduction: what problem it solves and what it does, ideally with one trigger example. Details such as steps, dependencies, pitfalls and license can follow up in the issue during review.
 3. Submit the issue. Keep its number for follow-up. A reviewer may ask for a smaller input or a clearer trigger. Reply and edit the draft in the same thread. Follow progress in the site's **Review desk** or the repository's labeled issues.
 
-用 GitHub 账号打开[技能提案表单](https://github.com/hl549/skills-lab/issues/new?template=skill-proposal.yml)，选择新增、纠错或推荐入选。指定一个主域，填写问题、触发语、步骤、所需工具、易错点、成功标准、许可及署名。提交后保留议题编号；如需补充，在同一讨论中回复。网站「审核台」可按需查看公开提案。
+用 GitHub 账号打开[技能提案表单](https://github.com/hl549/skills-lab/issues/new?template=skill-proposal.yml)，只需填写技能名和一段介绍：解决什么问题、做什么，附一句触发例句更好。步骤、依赖、易错点、许可等细节可在审核过程中于议题内补充。提交后保留议题编号；如需补充，在同一讨论中回复。网站「审核台」可按需查看公开提案。
 
 ## Check a SKILL.md draft · 在本地校验草稿
 

@@ -104,7 +104,7 @@ def_bench	A set of recorded requests used to test which skill the agent selects.
 term_dep	Dependency tag	依赖标签
 def_dep	A tool or service mentioned in the procedure that you may need for a particular step.	规程中提到、特定步骤可能用到的工具或服务。
 contribute_title	Share a workflow	分享一个工作流程
-contribute_text	A GitHub account is enough. Describe a problem you solved, give a trigger and list reproducible steps in the proposal form. A public GitHub handle is sufficient for follow-up.	有 GitHub 账号即可投稿。在提案表单中描述已解决的问题，给出触发语和可复现步骤；联系信息只需公开的 GitHub 用户名。
+contribute_text	A GitHub account is enough. The proposal form only asks for the skill name, a short introduction (what problem it solves and what it does) and a public GitHub handle; details such as steps and pitfalls can follow up in the issue.	有 GitHub 账号即可投稿。提案表单只需填技能名、一段介绍（解决什么问题、做什么）和公开 GitHub 用户名；步骤、易错点等细节可在议题回复中补充。
 review_steps	A reviewer tests the trigger and repeats the steps. If changes are needed, reply in the issue. After benchmark checks and acceptance, the maintainer merges, rebuilds and publishes the page.	审核者会测试触发语并复现步骤；需要修改时，请在原议题回复。基准通过并获接纳后，维护者合并、重建并发布页面。
 checklist_text	Review covers trigger specificity, reproducibility, privacy, licensing, research value and a single primary domain.	审核检查触发条件、可复现性、隐私、许可、研究用途和唯一主域。
 maintainer	Maintainer rules and machine-readable access	维护规则与机器可读入口

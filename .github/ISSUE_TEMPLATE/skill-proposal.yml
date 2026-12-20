@@ -1,24 +1,14 @@
 name: 技能提案 · Skill proposal
-description: Propose or improve a research workflow without using Git / 无需 Git 即可投稿或改进技能。
+description: Propose a research workflow with just a short introduction / 只需一段介绍即可投稿科研工作流
 title: "[skill] "
 labels: ["skill-submission", "submitted"]
 body:
   - type: markdown
     attributes:
       value: |
-        Write in Chinese or English. A small reproducible example is enough.
-        可用中文或英文填写。请使用可公开的小样本，移除密钥、私人路径、报价和未发表数据。
+        Write in Chinese or English. A short introduction is enough — steps, pitfalls and verification can follow up in this issue.
+        可用中文或英文填写。只需一段介绍——步骤、易错点、验证方法可在本议题中补充。请使用可公开的小样本，移除密钥、私人路径、报价和未发表数据。
         Remove credentials, personal paths, private quotes and unpublished data.
-  - type: dropdown
-    id: kind
-    attributes:
-      label: Proposal type / 提案类型
-      options:
-        - New skill / 新技能
-        - Improvement or correction / 修改或纠错
-        - Promote an existing lab skill / 推荐已有技能入选
-    validations:
-      required: true
   - type: input
     id: skill_name
     attributes:
@@ -26,70 +16,17 @@ body:
       placeholder: paper-evidence-ledger
     validations:
       required: true
-  - type: dropdown
-    id: domain
-    attributes:
-      label: Primary research domain / 唯一研究主域
-      options:
-        - lit · Literature 文献
-        - sim · Simulation 模拟
-        - fig · Figures and data 图表与数据
-        - write · Writing 写作
-        - procure · Procurement 采购
-        - deliver · Delivery 交付
-        - platform · Platform 平台
-        - games · Side projects 侧项目
-    validations:
-      required: true
   - type: textarea
-    id: problem
+    id: intro
     attributes:
-      label: Problem and intended output / 要解决的问题和预期产出
-    validations:
-      required: true
-  - type: textarea
-    id: triggers
-    attributes:
-      label: Trigger phrases / 触发例句
-      description: Give an example in your own words / 写一句你实际会说的话。
-    validations:
-      required: true
-  - type: textarea
-    id: steps
-    attributes:
-      label: Steps and example input / 步骤和示例输入
-    validations:
-      required: true
-  - type: textarea
-    id: verification
-    attributes:
-      label: How to verify the result / 如何验证结果
-    validations:
-      required: true
-  - type: textarea
-    id: pitfalls
-    attributes:
-      label: Common pitfalls / 常见易错点
-    validations:
-      required: true
-  - type: input
-    id: dependencies
-    attributes:
-      label: Dependencies / 依赖
-      description: List tools, files or permissions, or write “none” / 列出工具、文件、权限或填写「无」。
-    validations:
-      required: true
-  - type: textarea
-    id: license
-    attributes:
-      label: License and attribution / 许可与署名
-      description: Confirm permission to share under CC BY 4.0 and credit sources. Third-party CC BY-NC 4.0 projects are links only. / 确认可按 CC BY 4.0 分享并注明来源。第三方 CC BY-NC 4.0 项目仅限链接。
+      label: Skill introduction / 技能介绍
+      description: What problem does it solve and what does it do? One trigger example helps. / 解决什么问题、做什么？附一句触发例句更好。
     validations:
       required: true
   - type: input
     id: contact
     attributes:
       label: Author contact / 作者联系
-      description: Your public GitHub handle or “reply here” is enough / 填公开用户名或「本议题回复」即可。
+      description: Your public GitHub handle or "reply here" is enough / 填公开用户名或「本议题回复」即可。
     validations:
       required: true

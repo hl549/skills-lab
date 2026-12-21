@@ -352,7 +352,13 @@
       "author": "wanshuiyin",
       "desc_zh": "睡觉时自动做研究:轻量 Markdown-only 自主研究 skills,跨模型评审;Hugging Face Daily Paper 日榜第一。",
       "desc_en": "Auto-Research-In-Sleep: lightweight Markdown-only skills for autonomous ML research with cross-model review; Hugging Face Daily Paper #1.",
-      "skills": [],
+      "skills": [
+        {
+          "name": "ablation-planner",
+          "desc_zh": "Codex 消融实验设计:组件消融计划、超参数敏感性与设计选择对比(审稿人视角)",
+          "desc_en": "Codex ablation planning: component ablations, hyperparameter sensitivity and design-choice comparisons from a reviewer's view"
+        }
+      ],
       "group": "research"
     },
     {
@@ -534,6 +540,150 @@
       "desc_zh": "本地优先的持久 agent 记忆(递归记忆框架),自带 Hermes adapter。",
       "skills": [],
       "group": "kg"
+    },
+    {
+      "name": "scientific-agent-skills (K-Dense-AI)",
+      "variant": "AI scientist skills library · 61K★",
+      "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "author": "K-Dense-AI",
+      "desc_zh": "头部开源 Agent Skills 科研库,把任意 AI agent 变成「AI Scientist」;含 exploratory-data-analysis(EDA:数据分布、异常值、泄漏风险与建模前质量检查)等科学计算技能。",
+      "desc_en": "Top open-source agent-skills library for science: turns any AI agent into an AI scientist; includes exploratory-data-analysis (EDA: distributions, outliers, leakage risk, pre-modelling quality checks) and more.",
+      "skills": [
+        {
+          "name": "exploratory-data-analysis",
+          "desc_zh": "探索性数据分析:数据分布、异常值、数据泄漏风险,建模前定位数据质量问题",
+          "desc_en": "Exploratory data analysis: distributions, outliers, leakage risk; finds data-quality issues before modelling"
+        }
+      ],
+      "group": "research"
+    },
+    {
+      "name": "AI-Research-SKILLs (Orchestra)",
+      "variant": "98 research skills · numbered curriculum",
+      "repo": "https://github.com/Orchestra-Research/AI-Research-SKILLs",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "author": "Orchestra Research",
+      "desc_zh": "98 个 AI 研究/工程技能,按主题编号成课程式目录(选题、可解释性、论文写作等),兼容 Claude Code/Codex/Gemini;含 brainstorming-research-ideas(科研选题与创新点挖掘)。",
+      "desc_en": "Open library of 98 AI research & engineering skills in a numbered thematic curriculum (ideation, interpretability, paper writing…), for Claude Code/Codex/Gemini; includes brainstorming-research-ideas.",
+      "skills": [
+        {
+          "name": "brainstorming-research-ideas",
+          "desc_zh": "科研选题头脑风暴:问题先行 vs 方案先行、跨领域类比、矛盾与局限分析挖潜在选题",
+          "desc_en": "Research idea brainstorming: problem- vs solution-first thinking, cross-domain analogies, contradiction & limitation analysis"
+        }
+      ],
+      "group": "research"
+    },
+    {
+      "name": "claude-scholar (Galaxy-Dawn)",
+      "variant": "research assistant skill set",
+      "repo": "https://github.com/Galaxy-Dawn/claude-scholar",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "author": "Galaxy-Dawn",
+      "desc_zh": "半自动科研助手技能:选题、文献、结果分析、审稿回复等全流程;含 publication-chart-skill(按对比/消融/分布/关系/趋势等图表类型生成投稿级科研图)。",
+      "desc_en": "Semi-automated research-assistant skills: ideation, literature, results analysis, review response; includes publication-chart-skill (publication-ready figures by chart type: comparison/ablation/distribution/relationship/trend…).",
+      "skills": [
+        {
+          "name": "publication-chart-skill",
+          "desc_zh": "出版级科研图表:按图表类型自动选型并生成绘图代码,附示例库",
+          "desc_en": "Publication-ready scientific figures: chart-type selection and plotting code generation, with an example library"
+        }
+      ],
+      "group": "research"
+    },
+    {
+      "name": "academic-writing-skills",
+      "variant": "evidence-locked writing · EN/简中/繁中",
+      "repo": "https://github.com/WenyuChiou/academic-writing-skills",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "author": "WenyuChiou",
+      "desc_zh": "证据锁定的学术写作与同行评审技能(英/简中/繁中);含 paper-review-zh-cn(模拟审稿人检查论文逻辑、方法与证据支撑,逐条复查修改)。与本站 ai-research-skills 同作者、不同仓库。",
+      "desc_en": "Evidence-locked academic writing & peer-review skills (EN/zh-CN/zh-TW); includes paper-review-zh-cn (simulated-reviewer checks of logic, methods and evidence, item-by-item re-check). Different repo from the site's ai-research-skills (same author).",
+      "skills": [
+        {
+          "name": "paper-review-zh-cn",
+          "desc_zh": "中文论文审查:模拟审稿人查逻辑/方法/证据,逐条复查修改情况,发现遗漏及新增问题",
+          "desc_en": "Chinese-language paper review: simulated-reviewer logic/method/evidence checks with item-by-item revision re-check"
+        }
+      ],
+      "group": "research"
+    },
+    {
+      "name": "medsci-skills (Aperivue)",
+      "variant": "medical research skills",
+      "repo": "https://github.com/Aperivue/medsci-skills",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "author": "Aperivue",
+      "desc_zh": "医学研究 agent 技能:文献检索(PubMed/Crossref)、统计分析、系统综述与荟萃分析;含 check-reporting(对照 PRISMA/STROBE/CONSORT/AMSTAR/PROBAST 等指南逐项检查报告完整性)。",
+      "desc_en": "Medical-research agent skills: literature lookup (PubMed/Crossref), statistical analysis, systematic review & meta-analysis; includes check-reporting (item-by-item guideline checks: PRISMA/STROBE/CONSORT/AMSTAR/PROBAST…).",
+      "skills": [
+        {
+          "name": "check-reporting",
+          "desc_zh": "报告指南核查:按研究类型选定指南,逐项检查完整性并定位缺失内容",
+          "desc_en": "Reporting-guideline check: selects the guideline by study type, scores completeness item by item and locates gaps"
+        }
+      ],
+      "group": "research"
+    },
+    {
+      "name": "Best-Paper-Writing-Skill",
+      "variant": "writing skill · Claude/Codex · 1.9K★",
+      "repo": "https://github.com/gulucaptain/Best-Paper-Writing-Skill",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "author": "gulucaptain",
+      "desc_zh": "论文写作技能:借鉴顶会获奖论文的写作方法,优化标题、摘要、引言、方法与实验部分,突出创新点与研究贡献(bestpaper-writing)。",
+      "desc_en": "Paper-writing skill (bestpaper-writing): models award-winning top-conference papers to sharpen titles, abstracts, introductions, methods and experiments, highlighting novelty and contributions.",
+      "skills": [
+        {
+          "name": "bestpaper-writing",
+          "desc_zh": "高水平论文写作:标题/摘要/引言/方法/实验逐节优化,claim-证据对齐",
+          "desc_en": "High-level paper writing: section-by-section polish of title, abstract, intro, methods and experiments"
+        }
+      ],
+      "group": "research"
+    },
+    {
+      "name": "ieee-skills (TenWalk)",
+      "variant": "IEEE manuscript skills · Claude+Codex",
+      "repo": "https://github.com/TenWalk/ieee-skills",
+      "license": "MIT",
+      "license_url": "https://opensource.org/licenses/MIT",
+      "author": "TenWalk",
+      "desc_zh": "IEEE 通讯类论文稿件技能(Claude 与 Codex 双版本);含 ieee-response(拆解审稿意见、分类制定修改策略、撰写逐点回复信与投稿 cover letter)。星数少但垂直聚焦。",
+      "desc_en": "IEEE-communications manuscript skills (Claude and Codex variants); includes ieee-response (triages reviewer comments, plans revisions, drafts point-by-point response and cover letters). Low star count, niche focus.",
+      "skills": [
+        {
+          "name": "ieee-response",
+          "desc_zh": "审稿意见回复:意见拆解分诊、修改策略、逐点回复信与投稿复信",
+          "desc_en": "Reviewer response: comment triage, revision strategy, point-by-point response letter and cover letter"
+        }
+      ],
+      "group": "research"
+    },
+    {
+      "name": "deepscientist-lite (Codex plugins)",
+      "variant": "Codex plugin set · academic",
+      "repo": "https://github.com/AlexenderSokolov/deepscientist-lite-codex-plugin",
+      "license": "Apache-2.0",
+      "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+      "author": "AlexenderSokolov",
+      "desc_zh": "轻量科研 Codex 插件集(academic/core/engineering/knowledge 等 7 个插件);含 nature-ref-verifier(Crossref/IEEE/CNKI 等多库交叉核验作者、标题、年份、DOI,排查虚假引用)。星数低,请自行评估。",
+      "desc_en": "Lite research plugin bundle for Codex (7 plugins: academic/core/engineering/knowledge…). Includes nature-ref-verifier (cross-database verification of authors, titles, years, DOIs via Crossref/IEEE/CNKI to catch fake citations). Low star count; evaluate yourself.",
+      "skills": [
+        {
+          "name": "nature-ref-verifier",
+          "desc_zh": "参考文献核验:多库交叉核对作者/标题/年份/DOI,排查虚假引用,输出置信度报告",
+          "desc_en": "Reference verification: cross-database author/title/year/DOI checks, flags fake or wrong citations, reports confidence"
+        }
+      ],
+      "group": "research"
     }
   ],
   "related": {

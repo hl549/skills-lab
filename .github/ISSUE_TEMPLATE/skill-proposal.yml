@@ -6,9 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Write in Chinese or English. A short introduction is enough — steps, pitfalls and verification can follow up in this issue.
-        可用中文或英文填写。只需一段介绍——步骤、易错点、验证方法可在本议题中补充。请使用可公开的小样本，移除密钥、私人路径、报价和未发表数据。
-        Remove credentials, personal paths, private quotes and unpublished data.
+        Write in Chinese or English. The form only collects the introduction; have the complete SKILL.md ready? Paste it into this issue or attach it as a file in a comment — details such as steps, pitfalls and verification can follow up here.
+        可用中文或英文填写。表单只收介绍；已有完整 SKILL.md？可在议题中粘贴全文，或在议题回复里作为附件上传——步骤、易错点、验证方法等细节可在此议题中补充。
+        Use a small shareable example and remove credentials, personal paths, private quotes and unpublished data.
+        请使用可公开的小样本，移除密钥、私人路径、报价和未发表数据。
   - type: input
     id: skill_name
     attributes:

@@ -82,6 +82,33 @@ function searchSkills(index, query, domain, category, tag) {
   }
   return results.sort((a, b) => b.score - a.score);
 }
+// Suggest rows for the catalog search box: one row per skill, the best of
+// {slug, zh title, en title}. Prefix and word-boundary hits outrank the rest.
+function suggestRows(skills, i18n, lang, query) {
+  const q = query.toLowerCase().trim();
+  if (q.length < 2) return [];
+  const rows = [];
+  for (const s of skills) {
+    const titleZh = i18n.zh[s.name + '.title'] || '';
+    const titleEn = i18n.en[s.name + '.title'] || '';
+    const cands = [
+      {text: s.name, sub: lang === 'zh' ? titleZh : titleEn},
+      {text: titleZh, sub: s.name},
+      {text: titleEn, sub: s.name},
+    ];
+    let best = null;
+    for (const c of cands) {
+      const lower = c.text.toLowerCase();
+      const pos = lower.indexOf(q);
+      if (pos < 0) continue;
+      const boundary = pos === 0 || /[\s\-_./]/.test(c.text[pos - 1] || '');
+      const score = lower === q ? 6 : pos === 0 ? 5 : boundary ? 4 : 3;
+      if (!best || score > best.score) best = {text: c.text, sub: c.sub, score, pos};
+    }
+    if (best) rows.push({...best, skill: s, qLen: q.length});
+  }
+  return rows.sort((a, b) => b.score - a.score || a.skill.name.localeCompare(b.skill.name)).slice(0, 8);
+}
 function markedText(text, ranges, escape) {
   let end = 0, html = '';
   for (const hit of [...ranges].sort((a, b) => a.start - b.start || b.end - a.end)) {

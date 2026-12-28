@@ -36,6 +36,7 @@ search_intro	Search in Chinese or English by task, example request, related skil
 search	Search the library	搜索技能库
 placeholder	Try “paper”, “Python” or “综述”…	试试「综述」「Python」或「paper」…
 clear	Clear	清除
+suggest_label	Search suggestions	搜索建议
 domain	Domain	研究域
 category	Category	目录类别
 all_domains	All domains	全部域

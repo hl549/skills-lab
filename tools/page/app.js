@@ -19,6 +19,7 @@ try {
 } catch {}
 let activeTab = 'overview', activeTag = '', activeSkill = null, debounceId;
 let catalogHits = new Map();
+let sugRows = [], sugActive = -1;
 const t = (key, values = {}) => D.i18n[lang][key].replace(/\{(\w+)\}/g, (m,k) => values[k] ?? m);
 const tx = (key, values) => esc(t(key, values));
 const note = (s, key) => t(s.name + '.' + key);
@@ -108,6 +109,7 @@ function renderCatalog() {
   $('activeTag').hidden = !activeTag;
   $('activeTag').textContent = activeTag ? tagLabel(activeTag) + ' ×' : '';
   if (activeTag) $('activeTag').setAttribute('aria-label', t('remove_tag',{tag:tagLabel(activeTag)}));
+  renderSuggest();
 }
 function resetFilters() {
   $('q').value = $('fcat').value = $('fdom').value = activeTag = '';
@@ -119,6 +121,45 @@ function filterBy(type,value) {
   else if (type === 'tag') activeTag = value;
   else $('q').value = value;
   activate('catalog'); renderCatalog(); $('q').focus();
+}
+// --- autocomplete for the catalog search box ---
+function renderSuggest() {
+  const box = $('suggest'), input = $('q');
+  sugRows = suggestRows(D.skills, D.i18n, lang, input.value);
+  sugActive = -1;
+  input.removeAttribute('aria-activedescendant');
+  if (!sugRows.length) return hideSuggest();
+  box.setAttribute('aria-label', t('suggest_label'));
+  box.innerHTML = sugRows.map((r, i) => {
+    const main = markedText(r.text, [{start: r.pos, end: r.pos + r.qLen}], esc);
+    return `<div class="sug-row" role="option" id="sug-${i}" aria-selected="false" data-i="${i}">` +
+      `<span class="sug-main">${main}</span><span class="subtle">${esc(r.sub)}</span></div>`;
+  }).join('');
+  box.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+}
+function hideSuggest() {
+  sugRows = []; sugActive = -1;
+  $('suggest').hidden = true;
+  $('suggest').replaceChildren();
+  $('q').setAttribute('aria-expanded', 'false');
+  $('q').removeAttribute('aria-activedescendant');
+}
+function moveSuggest(delta) {
+  if (!sugRows.length) return;
+  sugActive = sugActive < 0 ? (delta > 0 ? 0 : sugRows.length - 1)
+    : (sugActive + delta + sugRows.length) % sugRows.length;
+  $('suggest').querySelectorAll('[role=option]').forEach((el, i) =>
+    el.setAttribute('aria-selected', String(i === sugActive)));
+  $('q').setAttribute('aria-activedescendant', 'sug-' + sugActive);
+  const el = $('sug-' + sugActive);
+  if (el) el.scrollIntoView({block: 'nearest'});
+}
+function chooseSuggest(i) {
+  const r = sugRows[i];
+  if (!r) return;
+  hideSuggest();
+  openSkill(r.skill.name);
 }
 function renderBench() {
   $('benchSum').textContent = t('bench_intro', {date:D.stats.bench_date,pass:D.stats.bench_pass,b:D.stats.bench_cases});
@@ -312,6 +353,27 @@ $('modal').addEventListener('click', e => {
 });
 $('q').addEventListener('input', () => {
   clearTimeout(debounceId); debounceId = setTimeout(renderCatalog,120);
+});
+$('q').addEventListener('keydown', e => {
+  if ($('suggest').hidden || e.isComposing) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    moveSuggest(e.key === 'ArrowDown' ? 1 : -1);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    chooseSuggest(sugActive >= 0 ? sugActive : 0);
+  } else if (e.key === 'Escape') {
+    e.preventDefault(); e.stopPropagation();
+    hideSuggest();
+  } else if (e.key === 'Tab') {
+    hideSuggest();
+  }
+});
+$('q').addEventListener('blur', hideSuggest);
+$('suggest').addEventListener('mousedown', e => e.preventDefault());
+$('suggest').addEventListener('click', e => {
+  const row = e.target.closest('[role=option]');
+  if (row) chooseSuggest(Number(row.dataset.i));
 });
 $('taskSearch').addEventListener('submit', e => {
   e.preventDefault();

@@ -44,7 +44,7 @@
   <section id="domains" aria-labelledby="dh" hidden><h1 id="dh" data-i18n="domains"></h1><p class="intro" data-i18n="domains_intro"></p><div id="domainGroups"></div></section>
   <section id="catalog" aria-labelledby="ch" hidden><h1 id="ch" data-i18n="catalog"></h1><p class="intro" data-i18n="search_intro"></p>
     <div class="search-panel"><label for="q" class="field-label" data-i18n="search"></label>
-    <div class="searchbox"><span class="lens" aria-hidden="true"></span><input type="search" id="q" autocomplete="off" data-i18n-ph="placeholder"><kbd aria-hidden="true">/</kbd><button id="clear" hidden data-i18n="clear"></button></div>
+    <div class="searchbox"><span class="lens" aria-hidden="true"></span><input type="search" id="q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" data-i18n-ph="placeholder"><kbd aria-hidden="true">/</kbd><button id="clear" hidden data-i18n="clear"></button><div id="suggest" class="suggest" role="listbox" hidden></div></div>
     <div class="filters"><label><span data-i18n="domain"></span><select id="fdom"></select></label><label><span data-i18n="category"></span><select id="fcat"></select></label><button id="activeTag" class="tag" hidden></button></div></div>
     <p class="meta" id="catCount" role="status"></p><div class="grid" id="catGrid"></div>
     <div class="empty" id="empty" hidden><h2 data-i18n="no_matches"></h2><p data-i18n="no_hint"></p><div class="actions"><button class="action" id="reset" data-i18n="reset"></button><button class="link" data-example="Python">Python</button><button class="link" data-example="PDF">PDF</button></div></div>

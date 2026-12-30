@@ -5,6 +5,7 @@ const esc = text => String(text ?? '').replace(/[&<>"']/g, ch =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
 const skillByName = new Map(D.skills.map(s => [s.name, s]));
 const index = D.skills.map(skill => ({skill, fields:searchFields(skill, D)}));
+const extIndex = buildExtIndex(D.external, D);
 const tabs = ['overview','domains','catalog','bench','guide','review'];
 const domains = D.order.filter(d => D.skills.some(s => s.domain === d));
 const stages = ['submitted','under','changes','accepted','published'];
@@ -19,12 +20,13 @@ try {
 } catch {}
 let activeTab = 'overview', activeTag = '', activeSkill = null, debounceId;
 let catalogHits = new Map();
-let sugRows = [], sugActive = -1;
+let sugRows = [], sugActive = -1, composing = false, modalTrigger = null;
 const t = (key, values = {}) => D.i18n[lang][key].replace(/\{(\w+)\}/g, (m,k) => values[k] ?? m);
 const tx = (key, values) => esc(t(key, values));
 const note = (s, key) => t(s.name + '.' + key);
 const domLabel = d => (lang === 'en' ? D.labelsEn : D.labels)[d] || d;
 const tagLabel = tag => D.tagLabels[lang][tag] || tag;
+const catLabel = c => (D.categoryLabels?.[c] || {})[lang] || c;
 const countLabel = n => n === 1 ? t('count_one') : t('count_skills', {n});
 const dataButton = (attr, value, label, cls='link') =>
   `<button type="button" class="${cls}" data-${attr}="${esc(value)}">${label}</button>`;
@@ -44,7 +46,8 @@ function activate(tab, {focus=true, historyEntry=true}={}) {
     else el.removeAttribute('aria-current');
   });
   if (historyEntry && changed) {
-    try { history.pushState(null, '', '#' + tab); } catch { location.hash = tab; }
+    const qs = catalogQS();
+    try { history.pushState(null, '', '#' + tab + (qs ? '?' + qs : '')); } catch { location.hash = tab; }
   }
   if (focus) {
     $('main').focus({preventScroll:true});
@@ -55,7 +58,7 @@ function renderStats() {
   const values = {curated:D.stats.skills, total:D.stats.total_library, dom_count:D.stats.domains,
                   cases:D.stats.bench_cases, passes:D.stats.bench_pass};
   $('stats').innerHTML = Object.entries(values).map(([key,n]) =>
-    `<div><dt>${tx(key)}</dt><dd>${n}</dd></div>`).join('');
+    `<div><dt>${tx(key)}</dt><dd>${esc(n)}</dd></div>`).join('');
 }
 function card(s, hits=[]) {
   const highlighted = value => markedText(value, hits.filter(h => h.field.lower === value.toLowerCase()), esc);
@@ -95,37 +98,54 @@ function options(id, choices) {
 }
 function renderFilters() {
   options('fdom', [['', t('all_domains')], ...domains.map(d => [d, domLabel(d)])]);
-  options('fcat', [['', t('all_categories')], ...[...new Set(D.skills.map(s => s.category))].sort().map(c => [c,c])]);
+  options('fcat', [['', t('all_categories')], ...[...new Set(D.skills.map(s => s.category))].sort().map(c => [c, catLabel(c)])]);
 }
+const extSection = hits => `<h2 class="ext-group">${esc(t('external'))} <small class="meta">${esc(t('ext_count',{n:hits.length}))}</small></h2><div class="grid">` +
+  hits.map(({x}) => `<article class="card ext-card"><h3><a href="${esc(x.repo)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ↗</a></h3>
+    <p>${esc(x['desc_' + lang])}</p>
+    <p class="subtle">${esc(t('ext_group_' + x.group))} · ${esc(x.author)} · ${esc(x.license)}</p></article>`).join('') + '</div>';
 function renderCatalog() {
   clearTimeout(debounceId);
   const q = $('q').value;
   const list = searchSkills(index, q, $('fdom').value, $('fcat').value, activeTag);
   catalogHits = new Map(list.map(({skill,hits}) => [skill.name,hits]));
   $('catGrid').innerHTML = list.map(({skill,hits}) => card(skill,hits)).join('');
+  // F4: external recommendations are searched separately and rendered below.
+  const extHits = searchExternal(extIndex, q);
+  $('extResults').innerHTML = extHits.length ? extSection(extHits) : '';
   $('catCount').textContent = t('result_count', {a:list.length,b:D.skills.length});
-  $('empty').hidden = list.length > 0;
+  $('partialNote').hidden = !lastSearchPartial;
+  if (lastSearchPartial) $('partialNote').textContent = t('partial_note');
+  $('empty').hidden = list.length > 0 || extHits.length > 0;
   $('clear').hidden = !q;
   $('activeTag').hidden = !activeTag;
   $('activeTag').textContent = activeTag ? tagLabel(activeTag) + ' ×' : '';
   if (activeTag) $('activeTag').setAttribute('aria-label', t('remove_tag',{tag:tagLabel(activeTag)}));
   renderSuggest();
+  writeHash();
 }
 function resetFilters() {
   $('q').value = $('fcat').value = $('fdom').value = activeTag = '';
 }
 function filterBy(type,value) {
   if ($('modal').open) $('modal').close();
-  resetFilters();
+  // F2: only query/example searches reset everything; tag and domain clicks
+  // keep the other filters so combinations work.
+  if (type === 'query' || type === 'example') resetFilters();
   if (type === 'domain') $('fdom').value = value;
   else if (type === 'tag') activeTag = value;
   else $('q').value = value;
-  activate('catalog'); renderCatalog(); $('q').focus();
+  activate('catalog'); $('q').focus(); renderCatalog();
 }
 // --- autocomplete for the catalog search box ---
 function renderSuggest() {
   const box = $('suggest'), input = $('q');
-  sugRows = suggestRows(D.skills, D.i18n, lang, input.value);
+  // N4: never show suggestions when the box is not the active element, an IME
+  // composition is running, another tab is shown, or the modal is open.
+  if (activeTab !== 'catalog' || $('modal').open || composing || document.activeElement !== input) return hideSuggest();
+  const filters = {domain:$('fdom').value, category:$('fcat').value, tag:activeTag};
+  sugRows = [...suggestRows(D.skills, D.i18n, lang, input.value, filters),
+             ...suggestRowsExt(extIndex, D.i18n, lang, input.value)].slice(0, 8);
   sugActive = -1;
   input.removeAttribute('aria-activedescendant');
   if (!sugRows.length) return hideSuggest();
@@ -158,12 +178,14 @@ function moveSuggest(delta) {
 function chooseSuggest(i) {
   const r = sugRows[i];
   if (!r) return;
+  clearTimeout(debounceId);
   hideSuggest();
+  if (r.ext) { window.open(r.ext.repo, '_blank', 'noopener'); return; }
   openSkill(r.skill.name);
 }
 function renderBench() {
   $('benchSum').textContent = t('bench_intro', {date:D.stats.bench_date,pass:D.stats.bench_pass,b:D.stats.bench_cases});
-  $('benchBody').innerHTML = D.bench.map(c => `<tr><td>${c.id}</td><td>${esc(domLabel(c.domain))}</td>
+  $('benchBody').innerHTML = D.bench.map(c => `<tr><td>${esc(c.id)}</td><td>${esc(domLabel(c.domain))}</td>
     <td>${esc(c.query)}</td><td>${esc(c.expect.join(' / '))} → ${esc(c.picked || t('no_route'))}
     ${c.note ? '<div class="note">' + esc(c.note) + '</div>' : ''}</td>
     <td class="${c.ok ? 'pass' : 'fail'}">${c.ok ? '✓ ' + tx('pass') : '× ' + tx('fail')}</td></tr>`).join('');
@@ -189,7 +211,7 @@ function openSkill(name) {
   const changed = activeSkill !== name || !modal.open;
   activeSkill = name;
   $('mTitle').textContent = note(s,'title');
-  $('mSlug').textContent = s.name + ' · ' + domLabel(s.domain) + ' · ' + s.category;
+  $('mSlug').textContent = s.name + ' · ' + domLabel(s.domain) + ' · ' + catLabel(s.category);
   $('mMeta').textContent = t('meta_line', {path:s.rel_path,date:s.mtime,words:s.words});
   const hits = activeTab === 'catalog' ? catalogHits.get(name) || [] : [];
   const fields = [...new Set(hits.map(h => h.field))];
@@ -217,8 +239,9 @@ function openSkill(name) {
   $('mBody').innerHTML = s.body_html;
   $('mFoot').innerHTML = `<a href="${esc(s.raw)}">${tx('raw')}</a> · <a href="${esc(s.blob)}">${tx('source')}</a> · ${tx('license')}`;
   if (changed) $('docFold').open = false;
-  if (!modal.open) { modal.showModal(); document.body.style.overflow = 'hidden'; }
+  if (!modal.open) { modalTrigger = document.activeElement; modal.showModal(); document.body.style.overflow = 'hidden'; }
   if (changed) { $('mScroll').scrollTop = 0; $('mClose').focus({preventScroll:true}); }
+  writeHash();
   updateScrollHint();
 }
 function updateScrollHint() {
@@ -306,14 +329,17 @@ function renderReview() {
   renderQueue();
 }
 function applyLang() {
+  // N8: keep expanded external-project details across a language switch.
+  const extOpen = [...$('ovExt').querySelectorAll('details')].map(d => d.open);
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.title = 'Skills Lab · ' + t('hero_title');
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label',t(el.dataset.i18nLabel));
   for (const el of document.querySelectorAll('[data-i18n-ph]')) el.placeholder = t(el.dataset.i18nPh);
   for (const el of document.querySelectorAll('[data-lang]')) el.setAttribute('aria-pressed',String(el.dataset.lang === lang));
-  $('updated').textContent = t('updated',{date:D.stats.generated});
+  $('updated').textContent = t('updated',{date:D.stats.built || D.stats.generated});
   renderOverview(); renderDomains(); renderFilters(); renderCatalog(); renderBench(); renderGuide(); renderReview();
+  [...$('ovExt').querySelectorAll('details')].forEach((d, i) => { if (extOpen[i]) d.open = true; });
   if ($('modal').open && activeSkill) openSkill(activeSkill);
 }
 document.addEventListener('click', e => {
@@ -334,14 +360,24 @@ document.addEventListener('click', e => {
   else if (btn.id === 'mClose') $('modal').close();
   else if (btn.id === 'loadQueue') loadQueue(1);
   else if (btn.id === 'moreQueue') loadQueue(queue.nextPage);
-  else if (['clear','reset','activeTag'].includes(btn.id)) {
-    if (btn.id === 'reset') resetFilters();
+  else if (['clear','clearQuery','clearFilters','activeTag'].includes(btn.id)) {
+    if (btn.id === 'clearQuery') $('q').value = '';
+    else if (btn.id === 'clearFilters') { $('fdom').value = $('fcat').value = ''; activeTag = ''; }
     else if (btn.id === 'activeTag') activeTag = '';
     else $('q').value = '';
     renderCatalog(); $('q').focus();
   }
 });
-$('modal').addEventListener('close', () => {document.body.style.overflow = ''; activeSkill = null;});
+$('modal').addEventListener('close', () => {
+  document.body.style.overflow = ''; activeSkill = null;
+  // N4: a native dialog restores focus only while the trigger element is still
+  // connected; catalog re-renders can remove it, so fall back to q / main.
+  const trigger = modalTrigger; modalTrigger = null;
+  if (!trigger || !trigger.isConnected) {
+    (activeTab === 'catalog' ? $('q') : $('main')).focus({preventScroll:true});
+  }
+  writeHash();
+});
 $('mScroll').addEventListener('scroll',updateScrollHint,{passive:true});
 const modalSize = new ResizeObserver(updateScrollHint);
 modalSize.observe($('mScroll'));
@@ -351,7 +387,12 @@ $('modal').addEventListener('click', e => {
   const r = $('modal').getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('modal').close();
 });
+// N4: invalidate stale suggestions immediately on input; never search mid-composition.
+$('q').addEventListener('compositionstart', () => { composing = true; clearTimeout(debounceId); });
+$('q').addEventListener('compositionend', () => { composing = false; clearTimeout(debounceId); debounceId = setTimeout(renderCatalog,0); });
 $('q').addEventListener('input', () => {
+  sugRows = []; sugActive = -1;
+  $('q').removeAttribute('aria-activedescendant');
   clearTimeout(debounceId); debounceId = setTimeout(renderCatalog,120);
 });
 $('q').addEventListener('keydown', e => {
@@ -361,7 +402,11 @@ $('q').addEventListener('keydown', e => {
     moveSuggest(e.key === 'ArrowDown' ? 1 : -1);
   } else if (e.key === 'Enter') {
     e.preventDefault();
-    chooseSuggest(sugActive >= 0 ? sugActive : 0);
+    clearTimeout(debounceId);
+    // N4: only an explicitly highlighted candidate opens a skill; otherwise
+    // flush the pending search so Enter can never open a stale row.
+    if (sugActive >= 0 && sugRows[sugActive]) chooseSuggest(sugActive);
+    else renderCatalog();
   } else if (e.key === 'Escape') {
     e.preventDefault(); e.stopPropagation();
     hideSuggest();
@@ -397,11 +442,42 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); $('q').value = ''; renderCatalog(); $('q').focus();
   }
 });
-function locationTab() {
-  if ($('modal').open) $('modal').close();
-  activate(location.hash.slice(1),{focus:false,historyEntry:false});
+// --- shareable state: #tab?q=…&dom=…&cat=…&tag=…&skill=… -------------------
+function catalogQS() {
+  if (activeTab !== 'catalog') return '';
+  const p = new URLSearchParams();
+  const q = $('q').value;
+  if (q) p.set('q', q);
+  if ($('fdom').value) p.set('dom', $('fdom').value);
+  if ($('fcat').value) p.set('cat', $('fcat').value);
+  if (activeTag) p.set('tag', activeTag);
+  if (activeSkill && $('modal').open) p.set('skill', activeSkill);
+  return p.toString();
 }
-window.addEventListener('hashchange',locationTab);
-window.addEventListener('popstate',locationTab);
+function writeHash() {
+  const qs = catalogQS();
+  try { history.replaceState(null, '', '#' + activeTab + (qs ? '?' + qs : '')); } catch {}
+}
+function applyHashState() {
+  if ($('modal').open) $('modal').close();
+  const raw = location.hash.slice(1);
+  const cut = raw.indexOf('?');
+  const params = new URLSearchParams(cut < 0 ? '' : raw.slice(cut + 1));
+  activate(cut < 0 ? raw : raw.slice(0, cut), {focus:false, historyEntry:false});
+  if (activeTab === 'catalog') {
+    $('q').value = params.get('q') || '';
+    for (const [id, key] of [['fdom','dom'], ['fcat','cat']]) {
+      const val = params.get(key) || '';
+      $(id).value = [...$(id).options].some(o => o.value === val) ? val : '';
+    }
+    const tag = params.get('tag') || '';
+    activeTag = tag && D.skills.some(s => s.tags.includes(tag)) ? tag : '';
+    renderCatalog();
+    const skill = params.get('skill') || '';
+    if (skill && skillByName.has(skill)) openSkill(skill);
+  }
+}
+window.addEventListener('hashchange',applyHashState);
+window.addEventListener('popstate',applyHashState);
 applyLang();
-locationTab();
+applyHashState();

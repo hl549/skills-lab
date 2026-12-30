@@ -46,7 +46,9 @@ remove_tag	Remove filter for {tag}	移除「{tag}」筛选
 result_count	Showing {a} of {b} skills	显示 {a} / {b} 个技能
 no_matches	No skills matched	没有找到匹配的技能
 no_hint	Try a shorter phrase, clear the filters or start with one of these tools.	试试更短的词、清空筛选条件，或选择以下工具。
-reset	Reset search and filters	重置搜索和筛选
+clear_query	Clear query	清除搜索词
+clear_filters	Clear filters	清除筛选
+partial_note	Showing partial matches (relaxed fallback)	显示部分匹配（宽松回退）
 match_name	Skill name	技能名
 match_desc	Description	描述
 match_domain	Domain	研究域

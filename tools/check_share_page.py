@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check both public artifacts and the local draft workflow without network access."""
+import hashlib
 import json
 import re
 import shutil
@@ -12,6 +13,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "_out"
+sys.path.insert(0, str(HERE))
+import build_share_page as B
+from skill_frontmatter import parse_skill_file
 
 
 class Page(HTMLParser):
@@ -57,6 +61,99 @@ def check_public_text(text):
         assert not re.search(pattern, text), "Review generated output for " + label
 
 
+def walk_strings(obj):
+    """Yield every string inside nested JSON structures (P0: catch \\u-escaped leaks)."""
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for value in obj.values():
+            yield from walk_strings(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            yield from walk_strings(value)
+
+
+# P0: body_html must stay inside a strict structural allowlist — no event
+# handlers, no script-bearing tags, no javascript:/data: hrefs, ever.
+ALLOWED_TAGS = {"a", "blockquote", "code", "del", "div", "em", "h1", "h2", "h3",
+                "h4", "h5", "h6", "hr", "li", "ol", "p", "pre", "strong",
+                "table", "tbody", "td", "th", "thead", "tr", "ul"}
+ALLOWED_ATTRS = {"a": {"href", "target", "rel"}, "code": {"class"}, "div": {"class"},
+                 "li": {"class", "value"}, "pre": {"class"}, "table": {"class"}}
+
+
+class BodyCheck(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.problems = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in ALLOWED_TAGS:
+            self.problems.append(f"tag <{tag}>")
+        allowed = ALLOWED_ATTRS.get(tag, set())
+        for key, value in attrs:
+            if key.startswith("on") or key not in allowed:
+                self.problems.append(f"attr {tag}@{key}")
+            elif key == "href" and value and not re.match(r"^(?:https?:|mailto:|/|#)", value):
+                self.problems.append(f"href {value[:48]!r}")
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+
+def check_body_html(name, body):
+    parser = BodyCheck()
+    parser.feed(body)
+    parser.close()
+    assert not parser.problems, f"{name}: unsafe body_html: {parser.problems[:6]}"
+
+
+def check_builder_regressions():
+    """N1/N6 regression PoCs: injection attempts must stay inert text or safe hrefs."""
+    base = "https://github.com/hl549/skills-lab/blob/main/skills/x/y/"
+    evil = [
+        '[link](https://example.test/`" onmouseover="alert(1)//`)',
+        '[link](https://example.test/"onmouseover="alert(1))',
+        "[link](https://example.test/\x00C0\x00)",
+        "[x](javascript:alert(1))",
+        "[x](data:text/html,<script>alert(1)</script>)",
+        "[x](https://e.com/a**b**c)",
+        "[ref](../../etc/passwd)",
+        "[ref](references/../../secret.md)",
+    ]
+
+    class Attrs(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.found = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "a":
+                self.found.extend(attrs)
+
+    for md in evil:
+        out = B.md_to_html(md, base=base)
+        assert "\x00" not in out, "placeholder leaked into output"
+        parser = Attrs()
+        parser.feed(out)
+        parser.close()
+        for key, value in parser.found:
+            assert not key.startswith("on"), f"event attribute injected: {key}"
+            if key == "href":
+                assert re.match(r"^https://", value or ""), f"unsafe href: {value!r}"
+    # emphasis inside a URL must not corrupt the href (anchors are stashed)
+    out = B.md_to_html("[x](https://e.com/a**b**c)")
+    assert 'href="https://e.com/a**b**c"' in out, "bold markup corrupted href"
+    # N6 positive: a relative attachment link resolves under the skill's blob dir
+    out = B.md_to_html("[ref](references/guide.md)", base=base)
+    parser = Attrs()
+    parser.feed(out)
+    parser.close()
+    assert any(k == "href" and v == base + "references/guide.md" for k, v in parser.found), \
+        "relative attachment not resolved"
+    print("Builder regressions: injection PoCs neutralized, attachment links resolved.")
+
+
 def check_artifacts():
     for public, generated in [("index.html", "skills_library_share.html"), ("skills.json", "skills_library_index.json")]:
         assert (ROOT / public).read_bytes() == (OUT / generated).read_bytes(), public + " needs rebuilding"
@@ -73,6 +170,14 @@ def check_artifacts():
     index = json.loads(index_text)
     seed = json.loads((HERE / "share_select.json").read_text(encoding="utf-8"))
     bench = json.loads(sorted(OUT.glob("skill_bench_*.json"))[-1].read_text(encoding="utf-8"))
+    # P0: privacy scan over decoded strings too (\u-escaped paths cannot hide)
+    for text in walk_strings(data):
+        check_public_text(text)
+    for text in walk_strings(index):
+        check_public_text(text)
+    # P1: the bench digest must match the bench file actually inlined
+    digest = hashlib.sha256(json.dumps(bench, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    assert data["stats"]["bench_digest"] == digest, "stale bench digest"
     assert data["bench"] == bench and data["external"] == seed["external"]
     assert data["stats"]["bench_pass"] == sum(c["ok"] for c in bench)
     assert data["stats"]["bench_cases"] == len(bench)
@@ -82,11 +187,37 @@ def check_artifacts():
     assert set(data["i18n"]) == {"en", "zh"}
     en, zh = data["i18n"]["en"], data["i18n"]["zh"]
     assert en.keys() == zh.keys() and all(en.values()) and all(zh.values())
+    # P0: enumerate dynamically composed i18n keys (concatenation hides them
+    # from the static regex below), so a missing translation fails the gate.
+    dyn = set()
+    for kind in ("name", "title", "domain", "tag", "desc", "trigger", "use", "related", "category"):
+        dyn.add("match_" + kind)
+    for tab in ("overview", "domains", "catalog", "bench", "guide", "review"):
+        dyn.add("tour_" + tab)
+    for key in ("agent", "model", "safe", "update", "manual"):
+        dyn.add(f"faq_{key}_q")
+        dyn.add(f"faq_{key}_a")
+    for key in ("skill", "agent", "trigger", "domain", "bench", "dep"):
+        dyn.add("def_" + key)
+    for stage in ("submitted", "under", "changes", "accepted", "published"):
+        dyn.add(stage)
+        dyn.add("stage_" + stage)
+    for key in ("trigger", "repeat", "privacy", "license", "value", "domain"):
+        dyn.add("check_" + key)
+    for group in ("fluids", "math", "research", "kg", "eco"):
+        dyn.add("ext_group_" + group)
+    assert dyn <= en.keys(), "dynamic keys missing: " + ", ".join(sorted(dyn - en.keys()))
+    # N8: every catalog category needs bilingual labels
+    assert {s["category"] for s in data["skills"]} <= set(data.get("categoryLabels", {})), \
+        "missing category labels"
     used = page.keys | set(re.findall(r"\b(?:t|tx)\('([\w.]+)'\s*[,)]", page.scripts["app"]))
     assert used <= en.keys(), used - en.keys()
     for key in en:
         assert set(re.findall(r"{\w+}", en[key])) == set(re.findall(r"{\w+}", zh[key])), key
-    assert {"site", "generated", "license", "third_party", "skills"} <= index.keys()
+    assert {"site", "generated", "license", "third_party", "skills", "install", "external"} <= index.keys()
+    assert {"list_command", "command_template", "manual"} <= index["install"].keys()
+    assert len(index["external"]) == len(seed["external"])
+    assert {e["name"]: e["repo"] for e in index["external"]} == {x["name"]: x["repo"] for x in seed["external"]}
     fields = {"name", "category", "domain", "description", "tags", "triggers", "related", "last_updated", "blob_url", "raw_url"}
     external_names = {n["name"] for project in seed["external"] for n in project["skills"]}
     assert external_names.isdisjoint(seed["selected"])
@@ -99,10 +230,20 @@ def check_artifacts():
         for locale in ("en", "zh"):
             assert s["use_case_" + locale] == seed["use_case"][s["name"]][locale]
             assert all(s["name"] + "." + key in en for key in ("title", "run", "prompt", "pitfall"))
-    if shutil.which("node"):
-        subprocess.run(["node", "--check", "-"], input=page.scripts["app"], text=True, check=True)
+        # P0: structural allowlist on every rendered body
+        check_body_html(s["name"], s["body_html"])
+        # P1: body_html must equal a fresh md_to_html render of the stored body
+        body = parse_skill_file(s["raw_md"])[1]
+        base = B.REPO_BLOB + str(Path(s["rel_path"]).parent) + "/"
+        assert B.md_to_html(body, base=base) == s["body_html"], s["name"] + ": body_html drift"
+        # P1: the published mirror text must equal the stored raw markdown
+        mirror = ROOT / "skills" / s["rel_path"]
+        assert mirror.exists() and mirror.read_text(encoding="utf-8") == s["raw_md"], \
+            s["rel_path"] + ": mirror text drift"
+    assert shutil.which("node"), "node is required for the JS syntax check"
+    subprocess.run(["node", "--check", "-"], input=page.scripts["app"], text=True, check=True)
     print(f"Artifacts match. {len(index['skills'])} curated skills, {len(bench)} benchmark cases, "
-          f"{len(en)} bilingual keys. Privacy pattern scan passed.")
+          f"{len(en)} bilingual keys. Privacy/body/mirror/digest checks passed.")
 
 
 def check_draft(directory):
@@ -124,14 +265,19 @@ def check_draft(directory):
                example.replace("paper-evidence-ledger", "Bad_Name"), example.replace("description:", "purpose:"),
                re.sub(r"^description:.*$", "description: tiny", example, flags=re.M),
                example.replace("## Steps", "```md\n## Steps").replace("## Pitfalls", "```\n## Pitfalls"),
-               example.split("## Verification")[0] + "## Verification\n<!-- add content -->"]
+               example.split("## Verification")[0] + "## Verification\n<!-- add content -->",
+               example.replace("## Steps", "## Steps\n<!-- unterminated comment", 1)]
     for draft in invalid:
         result = run(draft)
         assert result.returncode and result.stderr and not result.stdout, "Invalid draft accepted"
-    print("Submission helper accepted plain and folded bilingual drafts and rejected seven invalid drafts.")
+    print("Submission helper accepted plain and folded bilingual drafts and rejected eight invalid drafts.")
 
 
 if __name__ == "__main__":
+    # P0: asserts are the gate — running under -O would silently strip them.
+    if sys.flags.optimize:
+        raise SystemExit("check_share_page must not run under python -O (asserts stripped)")
     check_artifacts()
+    check_builder_regressions()
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".skills-lab-check-") as directory:
         check_draft(Path(directory))

@@ -13,6 +13,9 @@ Machine-friendly resources:
 - Index (JSON, full metadata): https://hl549.github.io/skills-lab/skills.json
   Per skill: name, category, domain, description, dependency tags, trigger
   examples, related skills, last_updated, blob_url (GitHub), raw_url (raw SKILL.md).
+  Also carries an `external` array: the 48 link-only third-party
+  recommendations (name, group, repo, license, author, sub-skill list) —
+  metadata only, never mirrored.
 - Raw skill files:
   https://raw.githubusercontent.com/hl549/skills-lab/main/skills/<category>/<name>/SKILL.md
   Sibling directories `references/`, `scripts/`, `templates/` carry the full

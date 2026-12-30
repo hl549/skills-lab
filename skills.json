@@ -1,14 +1,679 @@
 {
  "site": "https://hl549.github.io/skills-lab/",
  "repo": "https://github.com/hl549/skills-lab",
- "generated": "2026-12-28",
+ "generated": "2026-12-30",
  "license": "CC-BY-4.0 (see LICENSE in the repo)",
  "note": "Curated skills are mirrored at skills/<category>/<name>/ in the repo (SKILL.md plus references/, scripts/, templates/).",
  "third_party": "External recommendation entries are link-only and never mirrored; comply with their own licenses (e.g. CC BY-NC 4.0: attribution, non-commercial). Do not scrape or redistribute their content.",
  "install": {
-  "script": "./install.sh list | ./install.sh --dest <hermes-skills-dir> <name>...",
+  "list_command": "./install.sh list",
+  "command_template": "./install.sh --dest <hermes-skills-dir> <name>...",
   "manual": "git clone the repo, then copy skills/<category>/<name>/ into your agent's skills root, preserving the category layout."
  },
+ "external": [
+  {
+   "name": "Academic Research Skills",
+   "group": "research",
+   "repo": "https://github.com/Imbad0202/academic-research-skills",
+   "license": "CC BY-NC 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+   "author": "Cheng-I Wu (Imbad0202)",
+   "variant": "Claude Code · 5 skills",
+   "description_zh": "学术研究与论文写作全流程技能系列：research → write → review → revise → finalize。5 个技能可单独使用，也可由 academic-pipeline 总控串联；触发词覆盖中/英/韩/西等多语言。",
+   "description_en": "Full academic research & paper-writing skill series: research → write → review → revise → finalize. Five skills usable standalone or orchestrated by academic-pipeline; multilingual triggers (EN/ZH/KO/ES).",
+   "skills": [
+    {
+     "name": "academic-pipeline",
+     "description_zh": "总控编排：10 阶段端到端工作流，含完整性检查与两轮评审",
+     "description_en": "Orchestrator: 10-stage end-to-end workflow with integrity checks + two-stage review"
+    },
+    {
+     "name": "deep-research",
+     "description_zh": "13-agent 深度研究，8 种模式（综述/系统评价/事实核查…）",
+     "description_en": "13-agent deep research, 8 modes (lit-review, systematic review, fact-check…)"
+    },
+    {
+     "name": "sr-screener",
+     "description_zh": "系统综述筛选：双盲+仲裁，PRISMA 计数，RIS/Zotero 对接",
+     "description_en": "Systematic-review screening: double-blind + adjudication, PRISMA counts, RIS/Zotero"
+    },
+    {
+     "name": "academic-paper",
+     "description_zh": "12-agent 论文写作，11 种模式（初稿/修订/回复审稿人…）",
+     "description_en": "12-agent paper writing, 11 modes (drafting, revision, rebuttal…)"
+    },
+    {
+     "name": "academic-paper-reviewer",
+     "description_zh": "5 席模拟评审团（期刊契合度+同行评审+魔鬼代言人）",
+     "description_en": "5-seat simulated review panel (journal-fit + peer review + devil's advocate)"
+    }
+   ]
+  },
+  {
+   "name": "Academic Research Skills — Codex",
+   "group": "research",
+   "repo": "https://github.com/Imbad0202/academic-research-skills-codex",
+   "license": "CC BY-NC 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+   "author": "Cheng-I Wu (Imbad0202)",
+   "variant": "Codex-native · suite",
+   "description_zh": "同系列的 Codex 原生版本：human-in-the-loop 学术研究套件，适合在 OpenAI Codex 中工作的同学。",
+   "description_en": "Codex-native edition of the same series: human-in-the-loop academic research suite for OpenAI Codex users.",
+   "skills": [
+    {
+     "name": "academic-research-suite",
+     "description_zh": "Codex 原生研究套件（human-in-the-loop）",
+     "description_en": "Codex-native research suite (human-in-the-loop)"
+    }
+   ]
+  },
+  {
+   "name": "Foam-Agent",
+   "group": "fluids",
+   "repo": "https://github.com/csml-rpi/Foam-Agent",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "csml-rpi",
+   "variant": "LLM multi-agent · OpenFOAM",
+   "description_zh": "LLM 多智能体框架,自动化 OpenFOAM CFD 工作流(case 设置→求解→后处理);大学实验室维护,有官网。",
+   "description_en": "LLM-based multi-agent framework automating OpenFOAM CFD workflows from case setup to post-processing; maintained by a university lab.",
+   "skills": []
+  },
+  {
+   "name": "OpenReynolds",
+   "group": "fluids",
+   "repo": "https://github.com/InviscidAI/OpenReynolds",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "InviscidAI",
+   "variant": "CFD agent · plain English",
+   "description_zh": "开源 CFD agent:用平实英语描述气流/冷却/加热/水流,得到已求解且经校验的结果;迭代活跃。",
+   "description_en": "Open-source CFD agent: describe airflow, cooling, heating or water in plain English and get a solved, checked result; actively iterated.",
+   "skills": []
+  },
+  {
+   "name": "NullFlux",
+   "group": "fluids",
+   "repo": "https://github.com/LZF1111/nullflux",
+   "license": "Apache-2.0",
+   "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": "LZF1111",
+   "variant": "multiphase CFD workbench · 中文",
+   "description_zh": "开源多相流 CFD 智能体工作台,覆盖 OpenFOAM/MFIX/LBM/DEM;中文项目,方向对口气泡与多相流研究。",
+   "description_en": "Open-source multiphase-flow CFD agent workbench covering OpenFOAM, MFIX, LBM and DEM; Chinese project, on-target for bubbly/multiphase research.",
+   "skills": []
+  },
+  {
+   "name": "sim-cli",
+   "group": "fluids",
+   "repo": "https://github.com/svd-ai-lab/sim-cli",
+   "license": "Apache-2.0",
+   "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": "svd-ai-lab",
+   "variant": "CAE parsing · tool library",
+   "description_zh": "把任意 CAE 文件解析给 AI agent 的工具层,让通用 agent 能读懂 CAE 结果。",
+   "description_en": "Parse any CAE file for AI agents — a tool layer that lets general-purpose agents read CAE results.",
+   "skills": []
+  },
+  {
+   "name": "FieldCraft",
+   "group": "fluids",
+   "repo": "https://github.com/tangency-labs/fieldcraft",
+   "license": "Apache-2.0",
+   "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": "tangency-labs",
+   "variant": "CAE modeler · pure Rust",
+   "description_zh": "纯 Rust clean-room 开源 CAE:参数化零件输入→经校验的有限元结果(结构/热/流体);可被 agent 操作。",
+   "description_en": "Clean-room open-source CAE in pure Rust: parametric part in, verified finite-element result out (structures, heat, fluids); agent-operable.",
+   "skills": []
+  },
+  {
+   "name": "MetaOpenFOAM",
+   "group": "fluids",
+   "repo": "https://github.com/Terry-cyx/MetaOpenFOAM",
+   "license": "GPL-3.0",
+   "license_url": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "author": "Terry-cyx",
+   "variant": "LLM multi-agent · OpenFOAM",
+   "description_zh": "LLM 多智能体 OpenFOAM CFD 框架(同思路早期工作;2026-04 后未更新,仅作参考)。",
+   "description_en": "LLM-based multi-agent framework for CFD with OpenFOAM (early work in the line; no updates since 2026-04 — reference only).",
+   "skills": []
+  },
+  {
+   "name": "awesome-ai-cae",
+   "group": "fluids",
+   "repo": "https://github.com/kimimgo/awesome-ai-cae",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "author": "kimimgo",
+   "variant": "curated list · 100+ tools",
+   "description_zh": "100+ AI-ready CAE 工具的精选排行榜(按 AI-Readiness 评分);发现型清单入口。",
+   "description_en": "Curated, ranked list of 100+ AI-ready tools for computer-aided engineering (AI-Readiness score); a discovery-list entry point.",
+   "skills": []
+  },
+  {
+   "name": "工程流体力学助教 Skill",
+   "group": "fluids",
+   "repo": "https://github.com/szhu994/engineering-fluid-mechanics-skill",
+   "license": "未声明 / none",
+   "license_url": "https://github.com/szhu994/engineering-fluid-mechanics-skill",
+   "author": "szhu994",
+   "variant": "teaching skill · 中文",
+   "description_zh": "工程流体力学本科助教 Agent Skill:公式速查、概念误区清单、八类题型解题模板与水头线图示规范(中文);许可未声明。",
+   "description_en": "Chinese undergraduate fluid-mechanics teaching agent skill: formula lookup, misconception lists, eight solution templates, head-line drawing norms; no license file declared.",
+   "skills": []
+  },
+  {
+   "name": "lean4-skills",
+   "group": "math",
+   "repo": "https://github.com/cameronfreer/lean4-skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "cameronfreer",
+   "variant": "Lean 4 skill pack",
+   "description_zh": "面向 AI coding agent 的 Lean 4 定理证明 skill 与工作流包;与本站 SKILL.md 形态最同构。",
+   "description_en": "Lean 4 theorem-proving skill and workflow pack for AI coding agents; closest in form to this site's SKILL.md ecosystem.",
+   "skills": []
+  },
+  {
+   "name": "LeanCopilot",
+   "group": "math",
+   "repo": "https://github.com/lean-dojo/LeanCopilot",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "lean-dojo",
+   "variant": "theorem proving copilot",
+   "description_zh": "lean-dojo 出品的 Lean 定理证明 copilot;该方向经典项目,持续维护。",
+   "description_en": "LLMs as copilots for theorem proving in Lean (lean-dojo); the classic project in this line, still maintained.",
+   "skills": []
+  },
+  {
+   "name": "MathCode",
+   "group": "math",
+   "repo": "https://github.com/math-ai-org/mathcode",
+   "license": "Apache-2.0",
+   "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": "math-ai-org",
+   "variant": "math coding agent",
+   "description_zh": "前沿数学编码 agent(math-ai-org),覆盖数学推理与代码求解。",
+   "description_en": "MathCode: a frontier mathematical coding agent covering mathematical reasoning and code-based problem solving.",
+   "skills": []
+  },
+  {
+   "name": "lean-lsp-mcp",
+   "group": "math",
+   "repo": "https://github.com/oOo0oOo/lean-lsp-mcp",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "oOo0oOo",
+   "variant": "Lean MCP server",
+   "description_zh": "Lean 定理证明器的 MCP server,把 Lean 能力接入任何 MCP 客户端。",
+   "description_en": "Lean theorem prover as an MCP server — bridges Lean capabilities into any MCP client.",
+   "skills": []
+  },
+  {
+   "name": "PaperProof",
+   "group": "math",
+   "repo": "https://github.com/Paper-Proof/paperproof",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "Paper-Proof",
+   "variant": "Lean proof interface",
+   "description_zh": "像纸笔推导一样自然的 Lean 定理证明界面。",
+   "description_en": "A Lean theorem-proving interface that feels like pen-and-paper proofs.",
+   "skills": []
+  },
+  {
+   "name": "MathModel-Skill",
+   "group": "math",
+   "repo": "https://github.com/yushui2022/MathModel-Skill",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "yushui2022",
+   "variant": "modeling workflow skills · 中文",
+   "description_zh": "agent 原生数学建模工作流 skills(支持 Trae/Claude Code/Codex):问题解析到求解;中文作者。",
+   "description_en": "Agent-native mathematical modeling workflow skills for Trae, Claude Code and Codex, from problem parsing to solution; Chinese author.",
+   "skills": []
+  },
+  {
+   "name": "vstack",
+   "group": "math",
+   "repo": "https://github.com/hao-ai-lab/vstack",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "hao-ai-lab",
+   "variant": "formal verification skills",
+   "description_zh": "面向 coding agent 的形式化验证工作流与 skill 栈(TLA+、Z3、Apalache、TLAPS)。",
+   "description_en": "Formal verification workflow and skill stack for coding agents: TLA+, Z3, Apalache, TLAPS.",
+   "skills": []
+  },
+  {
+   "name": "Math.Skill",
+   "group": "math",
+   "repo": "https://github.com/Wholiver/Math.Skill",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "Wholiver",
+   "variant": "math reasoning skill",
+   "description_zh": "通用数学推理 skill:从算术到研究级问题;规模小,备选。",
+   "description_en": "A comprehensive mathematical reasoning skill for AI assistants, from arithmetic to research-level problems; small in scale.",
+   "skills": []
+  },
+  {
+   "name": "PaperSpine",
+   "group": "research",
+   "repo": "https://github.com/WUBING2023/PaperSpine",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "WUBING2023",
+   "variant": "AI4Science skill pack",
+   "description_zh": "开源 AI4Science 技能包,面向科研 agent:文献综述、运行分析、绘制科学图表;本区星数最高。",
+   "description_en": "Open-source AI-for-Science skill pack for research agents: literature review, run analyses, make scientific figures; highest-starred entry here.",
+   "skills": []
+  },
+  {
+   "name": "Open-Science (AIPOCH)",
+   "group": "research",
+   "repo": "https://github.com/aipoch/open-science",
+   "license": "Apache-2.0",
+   "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": "aipoch",
+   "variant": "research workbench · local-first",
+   "description_zh": "本地优先的开源 AI 科研工作台,面向可复现科学;.science 便携研究包让他人检查结果背后的证据。",
+   "description_en": "Local-first open-source AI research workbench for reproducible science; share portable .science research packages so others can inspect the evidence behind a result.",
+   "skills": []
+  },
+  {
+   "name": "OpenScience (Synthetic Sciences)",
+   "group": "research",
+   "repo": "https://github.com/synthetic-sciences/openscience",
+   "license": "Apache-2.0",
+   "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": "synthetic-sciences",
+   "variant": "goal-driven research agent",
+   "description_zh": "目标驱动的开源科研工作台:给一个目标,它读文献、写并跑代码、做实验、写成文,全程留痕;与 AIPOCH 的 Open-Science 是两个不同项目。",
+   "description_en": "Goal-driven open research workbench: give it a goal — it reads literature, writes and runs code, runs experiments and writes up findings, every step on the record; a distinct project from AIPOCH Open-Science.",
+   "skills": []
+  },
+  {
+   "name": "ai-research-skills",
+   "group": "research",
+   "repo": "https://github.com/WenyuChiou/ai-research-skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "WenyuChiou",
+   "variant": "SKILL.md research catalog",
+   "description_zh": "通用 SKILL.md 科研工作流目录:文献综述、研究设计、项目记忆、稿件;与本站同格式,易互操作。",
+   "description_en": "Universal SKILL.md catalog for research workflows: literature review, research design, project memory, manuscripts; same format as this site, easy to interoperate.",
+   "skills": []
+  },
+  {
+   "name": "qinyan-academic-skills",
+   "group": "research",
+   "repo": "https://github.com/LeonChaoX/qinyan-academic-skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "LeonChaoX",
+   "variant": "187 academic skills · 双语",
+   "description_zh": "187 个可安装科研 agent skills,Nature 风格写作套件(稿件打磨/同行评审/出版级图表/统计);中英双语文档。",
+   "description_en": "187 installable academic-research agent skills with a Nature-style writing suite: manuscript polishing, peer review, publication figures, statistics; bilingual EN/中文 docs.",
+   "skills": []
+  },
+  {
+   "name": "Nature-Paper-Skills",
+   "group": "research",
+   "repo": "https://github.com/Boom5426/Nature-Paper-Skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "Boom5426",
+   "variant": "writing workflow skills",
+   "description_zh": "科学写作工作流 skills:起草、修订、审计、重投稿(面向 Nature 风格投稿;非 Nature 官方)。",
+   "description_en": "AI-powered scientific writing workflow skills: drafting, revising, auditing and resubmitting manuscripts (Nature-style target; not affiliated with Nature).",
+   "skills": []
+  },
+  {
+   "name": "ARIS",
+   "group": "research",
+   "repo": "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "wanshuiyin",
+   "variant": "autonomous research skills",
+   "description_zh": "睡觉时自动做研究:轻量 Markdown-only 自主研究 skills,跨模型评审;Hugging Face Daily Paper 日榜第一。",
+   "description_en": "Auto-Research-In-Sleep: lightweight Markdown-only skills for autonomous ML research with cross-model review; Hugging Face Daily Paper #1.",
+   "skills": [
+    {
+     "name": "ablation-planner",
+     "description_zh": "Codex 消融实验设计:组件消融计划、超参数敏感性与设计选择对比(审稿人视角)",
+     "description_en": "Codex ablation planning: component ablations, hyperparameter sensitivity and design-choice comparisons from a reviewer's view"
+    }
+   ]
+  },
+  {
+   "name": "GPT-Researcher",
+   "group": "research",
+   "repo": "https://github.com/assafelovic/gpt-researcher",
+   "license": "Apache-2.0",
+   "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": "assafelovic",
+   "variant": "deep research agent",
+   "description_zh": "自主深度研究 agent,支持任意 LLM 与数据源;deep-research 类事实标准,活跃维护。",
+   "description_en": "Autonomous deep-research agent working with any LLM provider and any data source; the de-facto standard in this category, actively maintained.",
+   "skills": []
+  },
+  {
+   "name": "prometheus_core",
+   "group": "research",
+   "repo": "https://github.com/idaholab/prometheus_core",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "idaholab (DOE-backed)",
+   "variant": "engineering analysis agents",
+   "description_zh": "工程与科学分析多智能体平台(Idaho National Lab、DOE 背景联合项目);星数低但权威性高。",
+   "description_en": "Multi-agent platform for engineering and scientific analysis, built under a DOE-backed initiative (Idaho National Lab); small but authoritative.",
+   "skills": []
+  },
+  {
+   "name": "PaperGPT for Zotero",
+   "group": "research",
+   "repo": "https://github.com/papersgpt/papersgpt-for-zotero",
+   "license": "AGPL-3.0",
+   "license_url": "https://www.gnu.org/licenses/agpl-3.0.html",
+   "author": "papersgpt",
+   "variant": "Zotero research agent",
+   "description_zh": "Zotero 里的 AI 研究 agent:深度研究、PDF 对话、全库检索、文献综述与 AutoPilot。",
+   "description_en": "AI research agent inside Zotero: deep research, chat with PDFs, whole-library search, literature review and AutoPilot.",
+   "skills": []
+  },
+  {
+   "name": "Oleafly",
+   "group": "research",
+   "repo": "https://github.com/Oleafly/Oleafly",
+   "license": "AGPL-3.0",
+   "license_url": "https://www.gnu.org/licenses/agpl-3.0.html",
+   "author": "Oleafly",
+   "variant": "scientific editor + agents",
+   "description_zh": "开源科研编辑器(LaTeX/Typst/Quarto/Markdown),实时协作 + AI agents。",
+   "description_en": "Open-source scientific editor for LaTeX, Typst, Quarto and Markdown with live collaboration and AI agents.",
+   "skills": []
+  },
+  {
+   "name": "Anthropic Agent Skills",
+   "group": "eco",
+   "repo": "https://github.com/anthropics/skills",
+   "license": "未声明 / none",
+   "license_url": "https://github.com/anthropics/skills",
+   "author": "anthropics",
+   "variant": "official skills repo",
+   "description_zh": "Anthropic 官方 Agent Skills 公共仓库——标准 skills 长什么样的官方上游参考;API 未检测到许可字段,如实标注。",
+   "description_en": "Anthropic's public repository for Agent Skills — the official upstream reference for what a standard skill looks like; no license file detected, listed as-is.",
+   "skills": []
+  },
+  {
+   "name": "Superpowers",
+   "group": "eco",
+   "repo": "https://github.com/obra/superpowers",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "obra",
+   "variant": "skills framework + methodology",
+   "description_zh": "agent skills 框架 + 软件开发方法论;生态里方法论最完整的之一,高星活跃。",
+   "description_en": "An agentic skills framework and software-development methodology; one of the most complete skill ecosystems, very active.",
+   "skills": []
+  },
+  {
+   "name": "Skills for Real Engineers",
+   "group": "eco",
+   "repo": "https://github.com/mattpocock/skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "mattpocock",
+   "variant": "engineering skills",
+   "description_zh": "来自作者真实 .agents 目录的实战工程 skills;更新极勤,星数最高梯队。",
+   "description_en": "Practical engineering skills straight from the author's .agents directory; updated very actively, top-tier stars.",
+   "skills": []
+  },
+  {
+   "name": "ECC",
+   "group": "eco",
+   "repo": "https://github.com/affaan-m/ECC",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "affaan-m",
+   "variant": "agent harness system",
+   "description_zh": "agent harness 性能优化系统:skills、instincts、memory、security 与研究优先开发。",
+   "description_en": "Agent harness performance-optimization system: skills, instincts, memory, security and research-first development.",
+   "skills": []
+  },
+  {
+   "name": "Graphiti",
+   "group": "kg",
+   "repo": "https://github.com/getzep/graphiti",
+   "license": "Apache-2.0",
+   "license_url": "https://opensource.org/licenses/Apache-2.0",
+   "author": "getzep",
+   "variant": "temporal KG · agent memory",
+   "description_zh": "面向 AI agent 的实时时序知识图谱:事实增量更新,带来源与失效标记,不必重建索引。",
+   "description_en": "Real-time temporal knowledge graphs for AI agents: facts are updated incrementally, with provenance and invalidation instead of full re-indexing.",
+   "skills": []
+  },
+  {
+   "name": "cognee",
+   "group": "kg",
+   "repo": "https://github.com/topoteretes/cognee",
+   "license": "Apache-2.0",
+   "license_url": "https://opensource.org/licenses/Apache-2.0",
+   "author": "topoteretes",
+   "variant": "agent memory SDK · data→KG",
+   "description_zh": "开源 agent 记忆 SDK:把任意数据管道变成知识图谱 + 向量库,供检索使用。",
+   "description_en": "Open-source agent memory SDK: turns any data pipeline into knowledge graphs plus vector stores for retrieval.",
+   "skills": []
+  },
+  {
+   "name": "GraphRAG",
+   "group": "kg",
+   "repo": "https://github.com/microsoft/graphrag",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "microsoft",
+   "variant": "graph RAG · corpus→KG",
+   "description_zh": "微软模块化图 RAG:从语料抽取实体/关系图,再经社区摘要回答问题。",
+   "description_en": "Microsoft's modular graph-based RAG: extracts an entity/relation graph from a corpus, then answers via community summaries.",
+   "skills": []
+  },
+  {
+   "name": "LightRAG",
+   "group": "kg",
+   "repo": "https://github.com/HKUDS/LightRAG",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "HKUDS",
+   "variant": "graph RAG · EMNLP 2025",
+   "description_zh": "简单快速的图 RAG(EMNLP 2025):知识图谱 + 向量双层检索,索引与运行成本低。",
+   "description_en": "Simple and fast graph RAG (EMNLP 2025): dual-level retrieval over a knowledge graph plus vectors, cheap to index and run.",
+   "skills": []
+  },
+  {
+   "name": "LLM Graph Builder",
+   "group": "kg",
+   "repo": "https://github.com/neo4j-labs/llm-graph-builder",
+   "license": "Apache-2.0",
+   "license_url": "https://opensource.org/licenses/Apache-2.0",
+   "author": "neo4j-labs",
+   "variant": "Neo4j official · web UI",
+   "description_zh": "Neo4j 官方 LLM 管道:非结构化文档一键写入 Neo4j 图,带实体视图 Web UI。",
+   "description_en": "Neo4j's official LLM pipeline: loads unstructured documents into a Neo4j graph with an entity-view web UI.",
+   "skills": []
+  },
+  {
+   "name": "sage-wiki",
+   "group": "kg",
+   "repo": "https://github.com/xoai/sage-wiki",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "xoai",
+   "variant": "graph memory · SKILL.md",
+   "description_zh": "AI agent 与人类共用的图记忆与知识库,以 SKILL.md 包形式分发。",
+   "description_en": "Graph memory and knowledge base shared by AI agents and humans; distributed as a SKILL.md package.",
+   "skills": []
+  },
+  {
+   "name": "Ori-Mnemos",
+   "group": "kg",
+   "repo": "https://github.com/aayoawoyemi/Ori-Mnemos",
+   "license": "Apache-2.0",
+   "license_url": "https://opensource.org/licenses/Apache-2.0",
+   "author": "aayoawoyemi",
+   "variant": "local-first memory · Hermes adapter",
+   "description_zh": "本地优先的持久 agent 记忆(递归记忆框架),自带 Hermes adapter。",
+   "description_en": "Local-first persistent agent memory with a recursive memory harness; ships a Hermes adapter.",
+   "skills": []
+  },
+  {
+   "name": "scientific-agent-skills (K-Dense-AI)",
+   "group": "research",
+   "repo": "https://github.com/K-Dense-AI/scientific-agent-skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "K-Dense-AI",
+   "variant": "AI scientist skills library · 61K★",
+   "description_zh": "头部开源 Agent Skills 科研库,把任意 AI agent 变成「AI Scientist」;含 exploratory-data-analysis(EDA:数据分布、异常值、泄漏风险与建模前质量检查)等科学计算技能。",
+   "description_en": "Top open-source agent-skills library for science: turns any AI agent into an AI scientist; includes exploratory-data-analysis (EDA: distributions, outliers, leakage risk, pre-modelling quality checks) and more.",
+   "skills": [
+    {
+     "name": "exploratory-data-analysis",
+     "description_zh": "探索性数据分析:数据分布、异常值、数据泄漏风险,建模前定位数据质量问题",
+     "description_en": "Exploratory data analysis: distributions, outliers, leakage risk; finds data-quality issues before modelling"
+    }
+   ]
+  },
+  {
+   "name": "AI-Research-SKILLs (Orchestra)",
+   "group": "research",
+   "repo": "https://github.com/Orchestra-Research/AI-Research-SKILLs",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "Orchestra Research",
+   "variant": "98 research skills · numbered curriculum",
+   "description_zh": "98 个 AI 研究/工程技能,按主题编号成课程式目录(选题、可解释性、论文写作等),兼容 Claude Code/Codex/Gemini;含 brainstorming-research-ideas(科研选题与创新点挖掘)。",
+   "description_en": "Open library of 98 AI research & engineering skills in a numbered thematic curriculum (ideation, interpretability, paper writing…), for Claude Code/Codex/Gemini; includes brainstorming-research-ideas.",
+   "skills": [
+    {
+     "name": "brainstorming-research-ideas",
+     "description_zh": "科研选题头脑风暴:问题先行 vs 方案先行、跨领域类比、矛盾与局限分析挖潜在选题",
+     "description_en": "Research idea brainstorming: problem- vs solution-first thinking, cross-domain analogies, contradiction & limitation analysis"
+    }
+   ]
+  },
+  {
+   "name": "claude-scholar (Galaxy-Dawn)",
+   "group": "research",
+   "repo": "https://github.com/Galaxy-Dawn/claude-scholar",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "Galaxy-Dawn",
+   "variant": "research assistant skill set",
+   "description_zh": "半自动科研助手技能:选题、文献、结果分析、审稿回复等全流程;含 publication-chart-skill(按对比/消融/分布/关系/趋势等图表类型生成投稿级科研图)。",
+   "description_en": "Semi-automated research-assistant skills: ideation, literature, results analysis, review response; includes publication-chart-skill (publication-ready figures by chart type: comparison/ablation/distribution/relationship/trend…).",
+   "skills": [
+    {
+     "name": "publication-chart-skill",
+     "description_zh": "出版级科研图表:按图表类型自动选型并生成绘图代码,附示例库",
+     "description_en": "Publication-ready scientific figures: chart-type selection and plotting code generation, with an example library"
+    }
+   ]
+  },
+  {
+   "name": "academic-writing-skills",
+   "group": "research",
+   "repo": "https://github.com/WenyuChiou/academic-writing-skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "WenyuChiou",
+   "variant": "evidence-locked writing · EN/简中/繁中",
+   "description_zh": "证据锁定的学术写作与同行评审技能(英/简中/繁中);含 paper-review-zh-cn(模拟审稿人检查论文逻辑、方法与证据支撑,逐条复查修改)。与本站 ai-research-skills 同作者、不同仓库。",
+   "description_en": "Evidence-locked academic writing & peer-review skills (EN/zh-CN/zh-TW); includes paper-review-zh-cn (simulated-reviewer checks of logic, methods and evidence, item-by-item re-check). Different repo from the site's ai-research-skills (same author).",
+   "skills": [
+    {
+     "name": "paper-review-zh-cn",
+     "description_zh": "中文论文审查:模拟审稿人查逻辑/方法/证据,逐条复查修改情况,发现遗漏及新增问题",
+     "description_en": "Chinese-language paper review: simulated-reviewer logic/method/evidence checks with item-by-item revision re-check"
+    }
+   ]
+  },
+  {
+   "name": "medsci-skills (Aperivue)",
+   "group": "research",
+   "repo": "https://github.com/Aperivue/medsci-skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "Aperivue",
+   "variant": "medical research skills",
+   "description_zh": "医学研究 agent 技能:文献检索(PubMed/Crossref)、统计分析、系统综述与荟萃分析;含 check-reporting(对照 PRISMA/STROBE/CONSORT/AMSTAR/PROBAST 等指南逐项检查报告完整性)。",
+   "description_en": "Medical-research agent skills: literature lookup (PubMed/Crossref), statistical analysis, systematic review & meta-analysis; includes check-reporting (item-by-item guideline checks: PRISMA/STROBE/CONSORT/AMSTAR/PROBAST…).",
+   "skills": [
+    {
+     "name": "check-reporting",
+     "description_zh": "报告指南核查:按研究类型选定指南,逐项检查完整性并定位缺失内容",
+     "description_en": "Reporting-guideline check: selects the guideline by study type, scores completeness item by item and locates gaps"
+    }
+   ]
+  },
+  {
+   "name": "Best-Paper-Writing-Skill",
+   "group": "research",
+   "repo": "https://github.com/gulucaptain/Best-Paper-Writing-Skill",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "author": "gulucaptain",
+   "variant": "writing skill · Claude/Codex · 1.9K★",
+   "description_zh": "论文写作技能:借鉴顶会获奖论文的写作方法,优化标题、摘要、引言、方法与实验部分,突出创新点与研究贡献(bestpaper-writing)。",
+   "description_en": "Paper-writing skill (bestpaper-writing): models award-winning top-conference papers to sharpen titles, abstracts, introductions, methods and experiments, highlighting novelty and contributions.",
+   "skills": [
+    {
+     "name": "bestpaper-writing",
+     "description_zh": "高水平论文写作:标题/摘要/引言/方法/实验逐节优化,claim-证据对齐",
+     "description_en": "High-level paper writing: section-by-section polish of title, abstract, intro, methods and experiments"
+    }
+   ]
+  },
+  {
+   "name": "ieee-skills (TenWalk)",
+   "group": "research",
+   "repo": "https://github.com/TenWalk/ieee-skills",
+   "license": "MIT",
+   "license_url": "https://opensource.org/licenses/MIT",
+   "author": "TenWalk",
+   "variant": "IEEE manuscript skills · Claude+Codex",
+   "description_zh": "IEEE 通讯类论文稿件技能(Claude 与 Codex 双版本);含 ieee-response(拆解审稿意见、分类制定修改策略、撰写逐点回复信与投稿 cover letter)。星数少但垂直聚焦。",
+   "description_en": "IEEE-communications manuscript skills (Claude and Codex variants); includes ieee-response (triages reviewer comments, plans revisions, drafts point-by-point response and cover letters). Low star count, niche focus.",
+   "skills": [
+    {
+     "name": "ieee-response",
+     "description_zh": "审稿意见回复:意见拆解分诊、修改策略、逐点回复信与投稿复信",
+     "description_en": "Reviewer response: comment triage, revision strategy, point-by-point response letter and cover letter"
+    }
+   ]
+  },
+  {
+   "name": "deepscientist-lite (Codex plugins)",
+   "group": "research",
+   "repo": "https://github.com/AlexenderSokolov/deepscientist-lite-codex-plugin",
+   "license": "Apache-2.0",
+   "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": "AlexenderSokolov",
+   "variant": "Codex plugin set · academic",
+   "description_zh": "轻量科研 Codex 插件集(academic/core/engineering/knowledge 等 7 个插件);含 nature-ref-verifier(Crossref/IEEE/CNKI 等多库交叉核验作者、标题、年份、DOI,排查虚假引用)。星数低,请自行评估。",
+   "description_en": "Lite research plugin bundle for Codex (7 plugins: academic/core/engineering/knowledge…). Includes nature-ref-verifier (cross-database verification of authors, titles, years, DOIs via Crossref/IEEE/CNKI to catch fake citations). Low star count; evaluate yourself.",
+   "skills": [
+    {
+     "name": "nature-ref-verifier",
+     "description_zh": "参考文献核验:多库交叉核对作者/标题/年份/DOI,排查虚假引用,输出置信度报告",
+     "description_en": "Reference verification: cross-database author/title/year/DOI checks, flags fake or wrong citations, reports confidence"
+    }
+   ]
+  }
+ ],
  "skills": [
   {
    "name": "literature-review-pipeline",

@@ -33,7 +33,23 @@ function oneEdit(a, b) {
   return a.slice(i + 1) === b.slice(i + 1) ||
     (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
 }
+function tokenizeQuery(phrase) {
+  // Keep CJK phrases intact for substring matches and split Latin identifiers at hyphens.
+  return [...new Set(phrase.match(/[a-z0-9]+|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[\p{L}\p{M}]+/gu) || [])];
+}
+function isHan(token) {
+  return /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+$/u.test(token);
+}
 function matchField(field, token) {
+  if (/^[a-z0-9]{1,3}$/.test(token)) {
+    // F7: short Latin tokens must be a whole word or a word prefix, so "lit"
+    // no longer hits "split" mid-word while "lit" -> "literature" still works.
+    const hit = field.words.find(({word}) => word === token || word.startsWith(token));
+    if (hit) {
+      return {field, score:(hit.word === token ? 5 : 4) * field.weight, start:hit.start, end:hit.start + hit.word.length};
+    }
+    return null;
+  }
   const pos = field.lower.indexOf(token);
   if (pos >= 0) {
     const strength = field.lower === token ? 5 : (pos === 0 ? 4 : 3);
@@ -58,14 +74,49 @@ function matchField(field, token) {
   }
   return null;
 }
+
+// --- F1 stage-2 relaxed fallback helpers ---------------------------------
+const TASK_PREFIXES_ZH = ['请帮我看看','请帮我','帮我看看','帮我','我想','我想要','希望','麻烦','请问','能不能','可以','请','帮忙'];
+const STOP_EN = new Set(['help','me','please','want','need','to','a','an','the','my','our','your','some','how','what','which','do','does','did','can','could','would','should','for','with','and','or','of','in','on','at','by','is','are','was','were','it','its','this','that','these','those','i','im','use','using','one','about','from','then','than','just','very','really']);
+let lastSearchPartial = false;
+
+function relaxedQuery(phrase) {
+  let q = phrase;
+  for (const pre of TASK_PREFIXES_ZH) {
+    if (q.startsWith(pre)) { q = q.slice(pre.length); break; }
+  }
+  return q.trim();
+}
+// Character-bigram overlap between a CJK query token and a field's text.
+// Only used in the relaxed stage; requires >= 4 Han characters and >= 50% overlap.
+function bigramCoverage(field, token) {
+  if (token.length < 4 || !isHan(token)) return null;
+  const grams = [];
+  for (let i = 0; i + 2 <= token.length; i++) grams.push(token.slice(i, i + 2));
+  let found = 0, firstPos = -1;
+  for (const g of grams) {
+    const pos = field.lower.indexOf(g);
+    if (pos >= 0) { found++; if (firstPos < 0 || pos < firstPos) firstPos = pos; }
+  }
+  const coverage = found / grams.length;
+  if (coverage < 0.5) return null;
+  return {field, score:coverage * field.weight * 0.9, start:firstPos, end:firstPos + 2};
+}
+
+// F3: one filter predicate shared by catalog search and suggestions.
+function passesFilters(skill, domain, category, tag) {
+  return !(domain && skill.domain !== domain) &&
+         !(category && skill.category !== category) &&
+         !(tag && !skill.tags.includes(tag));
+}
+
 function searchSkills(index, query, domain, category, tag) {
   const phrase = query.toLowerCase().trim();
-  // Keep CJK phrases intact for substring matches and split Latin identifiers at hyphens.
-  const tokens = [...new Set(phrase.match(/[a-z0-9]+|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[\p{L}\p{M}]+/gu) || [])];
+  const tokens = tokenizeQuery(phrase);
+  lastSearchPartial = false;
   const results = [];
   for (const {skill, fields} of index) {
-    if ((domain && skill.domain !== domain) || (category && skill.category !== category) ||
-        (tag && !skill.tags.includes(tag))) continue;
+    if (!passesFilters(skill, domain, category, tag)) continue;
     const hits = [];
     for (const token of tokens) {
       let best = null;
@@ -80,15 +131,80 @@ function searchSkills(index, query, domain, category, tag) {
     const score = hits.reduce((sum, h) => sum + h.score, 0) + (phrase === skill.name ? 100 : 0);
     results.push({skill, hits, score});
   }
+  if (results.length || !phrase) return results.sort((a, b) => b.score - a.score);
+  // ---- stage 2: relaxed fallback, only when strict search found nothing ----
+  const rp = relaxedQuery(phrase);
+  const relaxedTokens = tokenizeQuery(rp).filter(tk => !STOP_EN.has(tk));
+  if (!relaxedTokens.length) return results;
+  const relaxed = [];
+  for (const {skill, fields} of index) {
+    if (!passesFilters(skill, domain, category, tag)) continue;
+    const hits = [];
+    for (const token of relaxedTokens) {
+      let best = null;
+      for (const field of fields) {
+        const m = matchField(field, token) || bigramCoverage(field, token);
+        if (m && (!best || m.score > best.score)) best = m;
+      }
+      if (best) hits.push(best);
+    }
+    const coverage = hits.length / relaxedTokens.length;
+    if (hits.length && coverage >= 0.5) {
+      const score = hits.reduce((sum, h) => sum + h.score, 0) * coverage
+                  + (rp === skill.name ? 100 : 0)
+                  + (hits.length === relaxedTokens.length ? 50 : 0);
+      relaxed.push({skill, hits, score, partial:true});
+    }
+  }
+  if (relaxed.length) lastSearchPartial = true;
+  return relaxed.sort((a, b) => b.score - a.score);
+}
+
+// --- F4: external recommendations get their own index over the same fields --
+function extPseudo(x) {
+  return {
+    name: x.name, description: `${x.desc_en} ${x.desc_zh}`,
+    domain: 'generic', category: x.group, tags: [], related: [],
+    triggers: x.skills.map(e => e.name),
+    use_case_en: x.skills.map(e => `${e.name} ${e.desc_en || ''}`).join(' '),
+    use_case_zh: x.skills.map(e => `${e.name} ${e.desc_zh || ''}`).join(' '),
+  };
+}
+function buildExtIndex(external, data) {
+  return (external || []).map(x => ({x, fields:searchFields(extPseudo(x), data)}));
+}
+function searchExternal(extIndex, query) {
+  const phrase = query.toLowerCase().trim();
+  const tokens = tokenizeQuery(phrase);
+  if (!tokens.length) return [];
+  const results = [];
+  for (const {x, fields} of extIndex) {
+    const hits = [];
+    for (const token of tokens) {
+      let best = null;
+      for (const field of fields) {
+        const m = matchField(field, token);
+        if (m && (!best || m.score > best.score)) best = m;
+      }
+      if (!best) break;
+      hits.push(best);
+    }
+    if (hits.length !== tokens.length) continue;
+    results.push({x, hits, score:hits.reduce((s, h) => s + h.score, 0)
+                + (phrase === x.name.toLowerCase() ? 100 : 0)});
+  }
   return results.sort((a, b) => b.score - a.score);
 }
+
 // Suggest rows for the catalog search box: one row per skill, the best of
 // {slug, zh title, en title}. Prefix and word-boundary hits outrank the rest.
-function suggestRows(skills, i18n, lang, query) {
+// F3: honours the active domain/category/tag filters.
+function suggestRows(skills, i18n, lang, query, filters) {
   const q = query.toLowerCase().trim();
   if (q.length < 2) return [];
   const rows = [];
   for (const s of skills) {
+    if (filters && !passesFilters(s, filters.domain, filters.category, filters.tag)) continue;
     const titleZh = i18n.zh[s.name + '.title'] || '';
     const titleEn = i18n.en[s.name + '.title'] || '';
     const cands = [
@@ -107,7 +223,32 @@ function suggestRows(skills, i18n, lang, query) {
     }
     if (best) rows.push({...best, skill: s, qLen: q.length});
   }
-  return rows.sort((a, b) => b.score - a.score || a.skill.name.localeCompare(b.skill.name)).slice(0, 8);
+  return rows.sort((a, b) => b.score - a.score || a.skill.name.localeCompare(b.skill.name)).slice(0, 6);
+}
+// External candidates: same matching, labelled by group; open the repo on click.
+function suggestRowsExt(extIndex, i18n, lang, query) {
+  const q = query.toLowerCase().trim();
+  if (q.length < 2) return [];
+  const rows = [];
+  for (const {x} of extIndex) {
+    const group = (lang === 'zh' ? i18n.zh : i18n.en)['ext_group_' + x.group] || x.group;
+    const cands = [
+      {text: x.name, sub: group},
+      {text: x.desc_zh, sub: x.name},
+      {text: x.desc_en, sub: x.name},
+    ];
+    let best = null;
+    for (const c of cands) {
+      const lower = c.text.toLowerCase();
+      const pos = lower.indexOf(q);
+      if (pos < 0) continue;
+      const boundary = pos === 0 || /[\s\-_./]/.test(c.text[pos - 1] || '');
+      const score = lower === q ? 6 : pos === 0 ? 5 : boundary ? 4 : 3;
+      if (!best || score > best.score) best = {text: c.text, sub: c.sub, score, pos};
+    }
+    if (best) rows.push({...best, ext: x, qLen: q.length});
+  }
+  return rows.sort((a, b) => b.score - a.score || a.ext.name.localeCompare(b.ext.name)).slice(0, 2);
 }
 function markedText(text, ranges, escape) {
   let end = 0, html = '';

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the offline skills field guide and public catalog from the curated library."""
 import argparse
+import hashlib
 import html as H
 import json
 import re
@@ -31,6 +32,15 @@ DOMAIN_LABELS_EN = {
     "generic": "Generic tools",
 }
 DOMAIN_ORDER = list(DOMAIN_LABELS)
+
+# Category slugs shown in the catalog filter and skill modal (N8: bilingual labels).
+CATEGORY_LABELS = {
+    "autonomous-ai-agents": {"zh": "自主 AI 智能体", "en": "Autonomous AI agents"},
+    "creative": {"zh": "创意", "en": "Creative"},
+    "productivity": {"zh": "生产力", "en": "Productivity"},
+    "research": {"zh": "研究", "en": "Research"},
+    "social-media": {"zh": "社交媒体", "en": "Social media"},
+}
 
 # ---------------------------------------------------------------- domain map
 
@@ -104,9 +114,16 @@ def detect_tags(name, desc, body):
 def esc(s):
     return H.escape(str(s), quote=False)
 
-def _inline(s):
-    """Inline markdown on already-HTML-escaped text."""
+def _inline(s, base=None):
+    """Inline markdown on already-HTML-escaped text.
+
+    `base` (optional) is the skill's repo blob directory URL; relative
+    attachment links (references/…, scripts/…) resolve against it (N6).
+    """
+    if "\x00" in s:  # N1: raw NUL must never collide with internal placeholders
+        s = s.replace("\x00", "")
     codes = []
+    links = []
 
     def stash(m):
         codes.append(m.group(1))
@@ -114,18 +131,35 @@ def _inline(s):
 
     s = re.sub(r"`([^`]+)`", stash, s)
 
+    def anchor(url, text):
+        # N1: generated anchors are stashed so later markdown substitutions
+        # never run inside attribute values; href is escaped with quotes.
+        links.append(f'<a href="{H.escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{text}</a>')
+        return f"\x00L{len(links) - 1}\x00"
+
     def link(m):
         text, url = m.group(1), H.unescape(m.group(2))
-        if re.match(r"^(https?:|mailto:|/|#)", url) or re.match(r"^[\w.-]+\.[a-z]{2,}(/|$)", url):
-            safe = (url.replace('"', "%22").replace("<", "%3C")
-                     .replace(">", "%3E").replace(" ", "%20"))
-            return f'<a href="{safe}" target="_blank" rel="noopener noreferrer">{text}</a>'
+        # N1: placeholders or control chars in a URL must never reach an anchor.
+        if "\x00" in url or any(ord(ch) < 32 for ch in url):
+            return text
+        if re.match(r"^(https?:|mailto:|/|#)", url):
+            return anchor(url, text)
+        if re.match(r"^[\w.-]+\.[a-z]{2,}(/|$)", url):
+            return anchor("https://" + url, text)
+        if base and re.fullmatch(r"[\w./-]+", url) and ".." not in url.split("/"):
+            # '..' is rejected above, so a manual join is safe — and unlike
+            # posixpath.normpath it preserves the '//' of 'https://'.
+            parts = [p for p in url.split("/") if p not in ("", ".")]
+            resolved = base.rstrip("/") + "/" + "/".join(parts)
+            if resolved.startswith(base.rstrip("/") + "/"):
+                return anchor(resolved, text)
         return text
 
     s = re.sub(r"\[([^\]]*)\]\(([^)\s]+)\)", link, s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", s)
     s = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", s)
+    s = re.sub(r"\x00L(\d+)\x00", lambda m: links[int(m.group(1))], s)
     s = re.sub(r"\x00C(\d+)\x00",
                lambda m: f"<code>{codes[int(m.group(1))]}</code>", s)
     return s
@@ -133,15 +167,16 @@ def _inline(s):
 LIST_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$")
 PARA_STOP = re.compile(r"^(#{1,6}\s|```|\s*([-*+]|\d+[.)])\s|>|\s*\|)")
 
-def _render_list(items):
+def _render_list(items, base=None):
     tag = "ol" if items[0][1] else "ul"
     lis = []
     for indent, ordered, num, text in items:
         cls = f' class="lv{min(indent, 3)}"' if indent else ""
         val = f' value="{num}"' if ordered else ""
-        lis.append(f"<li{cls}{val}>{_inline(esc(text))}</li>")
+        lis.append(f"<li{cls}{val}>{_inline(esc(text), base)}</li>")
     return f"<{tag}>{''.join(lis)}</{tag}>"
-def md_to_html(md):
+
+def md_to_html(md, base=None):
     lines = md.splitlines()
     out = []
     i, n = 0, len(lines)
@@ -164,7 +199,7 @@ def md_to_html(md):
         m = re.match(r"^(#{1,6})\s+(.*)$", line)
         if m:
             lvl = min(len(m.group(1)) + 1, 6)
-            out.append(f"<h{lvl}>{_inline(esc(m.group(2).strip()))}</h{lvl}>")
+            out.append(f"<h{lvl}>{_inline(esc(m.group(2).strip()), base)}</h{lvl}>")
             i += 1
             continue
         if re.match(r"^\s*([-*_])(\s*\1){2,}\s*$", line):
@@ -189,10 +224,10 @@ def md_to_html(md):
             if len(rows) >= 2:
                 head = cells(rows[0])
                 t = ['<div class="tblwrap"><table><thead><tr>']
-                t += [f"<th>{_inline(esc(c))}</th>" for c in head]
+                t += [f"<th>{_inline(esc(c), base)}</th>" for c in head]
                 t.append("</tr></thead><tbody>")
                 for r in rows[2:]:
-                    t.append("<tr>" + "".join(f"<td>{_inline(esc(c))}</td>"
+                    t.append("<tr>" + "".join(f"<td>{_inline(esc(c), base)}</td>"
                                              for c in cells(r)) + "</tr>")
                 t.append("</tbody></table></div>")
                 out.append("".join(t))
@@ -202,7 +237,7 @@ def md_to_html(md):
             while i < n and lines[i].lstrip().startswith(">"):
                 buf.append(re.sub(r"^\s*>\s?", "", lines[i]))
                 i += 1
-            out.append("<blockquote>" + _inline(esc(" ".join(x for x in buf if x.strip()))) + "</blockquote>")
+            out.append("<blockquote>" + _inline(esc(" ".join(x for x in buf if x.strip())), base) + "</blockquote>")
             continue
         if LIST_RE.match(line):
             items = []
@@ -225,14 +260,14 @@ def md_to_html(md):
                     break
                 else:
                     break
-            out.append(_render_list(items))
+            out.append(_render_list(items, base))
             continue
         buf = []
         while i < n and lines[i].strip() and not PARA_STOP.match(lines[i]):
             buf.append(lines[i].strip())
             i += 1
         if buf:
-            out.append(f"<p>{_inline(esc(' '.join(buf)))}</p>")
+            out.append(f"<p>{_inline(esc(' '.join(buf)), base)}</p>")
         else:
             i += 1  # safety valve: never loop forever
     return "\n".join(out).replace("\x00", "")
@@ -243,6 +278,10 @@ def load_catalog(domain_map, selected):
     dirs = {}
     for p in sorted(ROOT.rglob("SKILL.md")):
         if not any(part.startswith(".") for part in p.relative_to(ROOT).parts):
+            # P1: a duplicated basename must never silently pick one source.
+            if p.parent.name in dirs and dirs[p.parent.name] != p:
+                raise ValueError(f"Duplicate skill basename: {p.parent.name} "
+                                 f"({dirs[p.parent.name].relative_to(ROOT)} vs {p.relative_to(ROOT)})")
             dirs.setdefault(p.parent.name, p)
     skills = []
     for name in selected:
@@ -253,6 +292,8 @@ def load_catalog(domain_map, selected):
         if fm.get("name") != name:
             raise ValueError(f"Directory and frontmatter disagree for {name}")
         desc = fm.get("description", "")
+        # N6: relative attachment links resolve against the skill's repo folder.
+        blob_dir = REPO_BLOB + str(Path(rel).parent) + "/"
         skills.append({
             "name": name, "description": desc, "desc_short": cap_words(desc)[0],
             "category": p.relative_to(ROOT).parts[0],
@@ -260,7 +301,7 @@ def load_catalog(domain_map, selected):
             "tags": detect_tags(name, desc, body), "rel_path": rel,
             "blob": REPO_BLOB + rel, "raw": REPO_RAW + rel, "raw_md": raw,
             "mtime": datetime.fromtimestamp(p.stat().st_mtime).date().isoformat(),
-            "words": len(body.split()), "body_html": md_to_html(body),
+            "words": len(body.split()), "body_html": md_to_html(body, base=blob_dir),
         })
     return skills, len(dirs)
 
@@ -283,7 +324,7 @@ def enrich_curated(curated, cases, selection):
         s["triggers"] = [c["query"] for c in cases if s["name"] in c["expect"]][:3]
 
 
-def build_index(curated, stats):
+def build_index(curated, stats, external):
     """Machine-readable skills.json index (publish.sh copies it to the site root)."""
     idx = {
         "site": "https://hl549.github.io/skills-lab/",
@@ -296,10 +337,21 @@ def build_index(curated, stats):
                         "comply with their own licenses (e.g. CC BY-NC 4.0: attribution, "
                         "non-commercial). Do not scrape or redistribute their content."),
         "install": {
-            "script": "./install.sh list | ./install.sh --dest <hermes-skills-dir> <name>...",
+            "list_command": "./install.sh list",
+            "command_template": "./install.sh --dest <hermes-skills-dir> <name>...",
             "manual": ("git clone the repo, then copy skills/<category>/<name>/ into your "
                       "agent's skills root, preserving the category layout."),
         },
+        "external": [{
+            "name": x["name"], "group": x["group"], "repo": x["repo"],
+            "license": x["license"], "license_url": x["license_url"],
+            "author": x["author"], "variant": x["variant"],
+            "description_zh": x["desc_zh"], "description_en": x["desc_en"],
+            "skills": [{"name": e["name"],
+                        "description_zh": e.get("desc_zh", ""),
+                        "description_en": e.get("desc_en", "")}
+                       for e in x.get("skills", [])],
+        } for x in external],
         "skills": [{
             "name": s["name"],
             "category": s["category"],
@@ -357,11 +409,16 @@ def library_payload():
         "domains": len({s["domain"] for s in curated}),
         "bench_cases": len(cases), "bench_pass": sum(bool(c["ok"]) for c in cases),
         "bench_date": bench_date, "generated": date.today().isoformat(),
+        # P1: digest of the bench input, so a stale benchmark cannot pass as fresh.
+        "bench_digest": hashlib.sha256(
+            json.dumps(cases, sort_keys=True, ensure_ascii=False).encode()
+        ).hexdigest()[:16],
     }
     return {
         "skills": curated, "bench": cases, "stats": stats,
         "labels": DOMAIN_LABELS, "labelsEn": DOMAIN_LABELS_EN,
         "tagLabels": TAG_LABELS, "order": DOMAIN_ORDER,
+        "categoryLabels": CATEGORY_LABELS,
         "external": selection.get("external", []),
     }
 
@@ -380,6 +437,8 @@ def main():
         payload = library_payload()
     curated, stats = payload["skills"], payload["stats"]
     payload["i18n"] = load_ui(curated)
+    # P2: separate the interface build date from the content snapshot date.
+    stats["built"] = date.today().isoformat()
     page = (PAGE / "site.html").read_text(encoding="utf-8")
     # Give the first paint and HTML readers the default language before JS starts.
     page = re.sub(r'(<([a-z][a-z0-9]*)\b[^<>]*? data-i18n="([^"]+)"[^<>]*>)(?=</\2>)',
@@ -390,7 +449,7 @@ def main():
     # Escape every less-than so authored text cannot change the script parsing state.
     page = page.replace("__DATA__", json.dumps(payload, ensure_ascii=False).replace("<", "\\u003c"))
     OUT.write_text(page, encoding="utf-8")
-    build_index(curated, stats)
+    build_index(curated, stats, payload.get("external", []))
     print(f"Built {OUT.name} and {OUT_JSON.name}: {len(curated)}/{stats['total_library']} skills, "
           f"{stats['bench_pass']}/{stats['bench_cases']} routing cases passed.")
 

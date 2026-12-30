@@ -9,6 +9,7 @@
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip"></a>
+<noscript><div class="noscript-box"><p><b>Skills Lab</b> — this page needs JavaScript for search and navigation. 本页面需要启用 JavaScript 才能搜索与浏览。</p><p>Machine-readable index / 机器可读索引: <a href="skills.json">skills.json</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/hl549/skills-lab">Repository / 仓库</a></p></div></noscript>
 <header class="mast wrap">
   <button type="button" class="brand" data-go="overview" data-i18n-label="home"><span class="book" aria-hidden="true"></span>Skills Lab</button>
   <nav class="nav" data-i18n-label="navigation">
@@ -46,8 +47,9 @@
     <div class="search-panel"><label for="q" class="field-label" data-i18n="search"></label>
     <div class="searchbox"><span class="lens" aria-hidden="true"></span><input type="search" id="q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" data-i18n-ph="placeholder"><kbd aria-hidden="true">/</kbd><button id="clear" hidden data-i18n="clear"></button><div id="suggest" class="suggest" role="listbox" hidden></div></div>
     <div class="filters"><label><span data-i18n="domain"></span><select id="fdom"></select></label><label><span data-i18n="category"></span><select id="fcat"></select></label><button id="activeTag" class="tag" hidden></button></div></div>
-    <p class="meta" id="catCount" role="status"></p><div class="grid" id="catGrid"></div>
-    <div class="empty" id="empty" hidden><h2 data-i18n="no_matches"></h2><p data-i18n="no_hint"></p><div class="actions"><button class="action" id="reset" data-i18n="reset"></button><button class="link" data-example="Python">Python</button><button class="link" data-example="PDF">PDF</button></div></div>
+    <p class="meta" id="catCount" role="status"></p><p class="note" id="partialNote" hidden></p><div class="grid" id="catGrid"></div>
+    <div id="extResults"></div>
+    <div class="empty" id="empty" hidden><h2 data-i18n="no_matches"></h2><p data-i18n="no_hint"></p><div class="actions"><button class="action" id="clearQuery" data-i18n="clear_query"></button><button class="action" id="clearFilters" data-i18n="clear_filters"></button><button class="link" data-example="Python">Python</button><button class="link" data-example="PDF">PDF</button></div></div>
   </section>
   <section id="bench" aria-labelledby="bh" hidden><h1 id="bh" data-i18n="bench"></h1><p class="intro" id="benchSum"></p><div class="tblwrap" tabindex="0" data-i18n-label="bench"><table><thead><tr><th>#</th><th data-i18n="domain"></th><th data-i18n="query"></th><th data-i18n="routing"></th><th data-i18n="result"></th></tr></thead><tbody id="benchBody"></tbody></table></div></section>
   <section id="guide" aria-labelledby="gh" hidden><h1 id="gh" data-i18n="guide"></h1><p class="intro" data-i18n="about"></p>

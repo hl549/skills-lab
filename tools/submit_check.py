@@ -44,6 +44,13 @@ def sections(body):
     return {key: "\n".join(lines).strip() for key, lines in collected.items()}
 
 
+def visible_text(content):
+    """What GitHub would actually render: closed comments removed, and any
+    unterminated `<!--` hides the rest of the content (N7 regression)."""
+    stripped = re.sub(r"<!--.*?-->", "", content, flags=re.S)
+    return re.sub(r"<!--.*$", "", stripped, flags=re.S)
+
+
 def validate(text):
     meta, body = parse_skill_file(text)
     errors = []
@@ -53,7 +60,7 @@ def validate(text):
         errors.append("description needs 12–400 characters / 描述须为 12–400 个字符")
     parts = sections(body)
     for heading, content in parts.items():
-        if not content or not re.search(r"\w", re.sub(r"<!--.*?-->", "", content, flags=re.S)):
+        if not content or not re.search(r"\w", visible_text(content)):
             errors.append("Missing or empty section / 缺少章节或正文: " + heading)
     if errors:
         raise ValueError("\n".join(errors))

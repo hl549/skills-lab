@@ -116,7 +116,6 @@ if [ "${errors:-0}" -gt 0 ]; then
   exit 1
 fi
 
-skip=0
 mkdir -p "$DEST"
 for entry in ${RESOLVED[@]+"${RESOLVED[@]}"}; do
   IFS='|' read -r name hit target rel <<<"$entry"

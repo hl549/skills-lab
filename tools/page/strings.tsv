@@ -182,3 +182,4 @@ ext_group_research	Research Agents & Skills	科研 agent 与技能
 ext_group_kg	Knowledge Graphs & Memory	知识图谱与记忆
 ext_group_eco	Skills Ecosystem	技能生态
 ext_count	{n} entries	{n} 项
+ext_unfiltered	External recommendations are not affected by the current filters	外部推荐不受当前筛选影响

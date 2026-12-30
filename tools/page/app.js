@@ -3,6 +3,8 @@ const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
 const esc = text => String(text ?? '').replace(/[&<>"']/g, ch =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+// N5: external URLs must be https before they ever reach an href.
+const safeUrl = u => /^https:\/\//.test(u) ? u : '#';
 const skillByName = new Map(D.skills.map(s => [s.name, s]));
 const index = D.skills.map(skill => ({skill, fields:searchFields(skill, D)}));
 const extIndex = buildExtIndex(D.external, D);
@@ -20,7 +22,7 @@ try {
 } catch {}
 let activeTab = 'overview', activeTag = '', activeSkill = null, debounceId;
 let catalogHits = new Map();
-let sugRows = [], sugActive = -1, composing = false, modalTrigger = null;
+let sugRows = [], sugActive = -1, composing = false, modalTrigger = null, booting = true;
 const t = (key, values = {}) => D.i18n[lang][key].replace(/\{(\w+)\}/g, (m,k) => values[k] ?? m);
 const tx = (key, values) => esc(t(key, values));
 const note = (s, key) => t(s.name + '.' + key);
@@ -76,10 +78,10 @@ function renderOverview() {
     .map(s => dataButton('skill', s.name, `<time class="meta">${esc(s.mtime)}</time><strong>${esc(note(s,'title'))}</strong><span class="subtle">${esc(domLabel(s.domain))} ↗</span>`, 'recent')).join('');
   $('ovSkills').innerHTML = D.skills.map(s => card(s)).join('');
   const extCard = x => `<article class="card ext-card"><h3>${esc(x.name)}</h3>
-    <p>${esc(x['desc_' + lang])}</p><p>${esc(x.author)} · <a href="${esc(x.license_url)}">${esc(x.license)}</a> · ${esc(x.variant)}</p>
+    <p>${esc(x['desc_' + lang])}</p><p>${esc(x.author)} · <a href="${safeUrl(x.license_url)}">${esc(x.license)}</a> · ${esc(x.variant)}</p>
     ${x.skills.length ? `<details><summary>${tx('ext_contents')}</summary><ul>${x.skills.map(entry =>
       `<li><b>${esc(entry.name)}</b> · ${esc(entry['desc_' + lang])}</li>`).join('')}</ul></details>` : ''}
-    <a href="${esc(x.repo)}">${tx('original')} ↗</a></article>`;
+    <a href="${safeUrl(x.repo)}">${tx('original')} ↗</a></article>`;
   $('ovExt').innerHTML = ['fluids', 'math', 'research', 'kg', 'eco'].map(g => {
     const items = D.external.filter(x => x.group === g);
     return items.length ? `<h2 class="ext-group">${esc(t('ext_group_' + g))} <small class="meta">${esc(t('ext_count', {n: items.length}))}</small></h2><div class="grid">${items.map(extCard).join('')}</div>` : '';
@@ -100,8 +102,9 @@ function renderFilters() {
   options('fdom', [['', t('all_domains')], ...domains.map(d => [d, domLabel(d)])]);
   options('fcat', [['', t('all_categories')], ...[...new Set(D.skills.map(s => s.category))].sort().map(c => [c, catLabel(c)])]);
 }
-const extSection = hits => `<h2 class="ext-group">${esc(t('external'))} <small class="meta">${esc(t('ext_count',{n:hits.length}))}</small></h2><div class="grid">` +
-  hits.map(({x}) => `<article class="card ext-card"><h3><a href="${esc(x.repo)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ↗</a></h3>
+const extSection = (hits, filtered) => (filtered ? `<p class="note">${tx('ext_unfiltered')}</p>` : '') +
+  `<h2 class="ext-group">${esc(t('external'))} <small class="meta">${esc(t('ext_count',{n:hits.length}))}</small></h2><div class="grid">` +
+  hits.map(({x}) => `<article class="card ext-card"><h3><a href="${safeUrl(x.repo)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ↗</a></h3>
     <p>${esc(x['desc_' + lang])}</p>
     <p class="subtle">${esc(t('ext_group_' + x.group))} · ${esc(x.author)} · ${esc(x.license)}</p></article>`).join('') + '</div>';
 function renderCatalog() {
@@ -110,13 +113,16 @@ function renderCatalog() {
   const list = searchSkills(index, q, $('fdom').value, $('fcat').value, activeTag);
   catalogHits = new Map(list.map(({skill,hits}) => [skill.name,hits]));
   $('catGrid').innerHTML = list.map(({skill,hits}) => card(skill,hits)).join('');
-  // F4: external recommendations are searched separately and rendered below.
+  // F4/R7: external recommendations are searched separately; they carry no
+  // domain mapping, so the curated filters do not apply — say so on screen —
+  // and they never swallow the curated empty state while filters are active.
   const extHits = searchExternal(extIndex, q);
-  $('extResults').innerHTML = extHits.length ? extSection(extHits) : '';
+  const filtered = !!($('fdom').value || $('fcat').value || activeTag);
+  $('extResults').innerHTML = extHits.length ? extSection(extHits, filtered) : '';
   $('catCount').textContent = t('result_count', {a:list.length,b:D.skills.length});
   $('partialNote').hidden = !lastSearchPartial;
   if (lastSearchPartial) $('partialNote').textContent = t('partial_note');
-  $('empty').hidden = list.length > 0 || extHits.length > 0;
+  $('empty').hidden = list.length > 0 || (!filtered && extHits.length > 0);
   $('clear').hidden = !q;
   $('activeTag').hidden = !activeTag;
   $('activeTag').textContent = activeTag ? tagLabel(activeTag) + ' ×' : '';
@@ -207,6 +213,7 @@ function renderGuide() {
 function openSkill(name) {
   const s = skillByName.get(name);
   if (!s) return;
+  clearTimeout(debounceId); // R5: no pending catalog render may fire mid-modal
   const modal = $('modal');
   const changed = activeSkill !== name || !modal.open;
   activeSkill = name;
@@ -331,6 +338,8 @@ function renderReview() {
 function applyLang() {
   // N8: keep expanded external-project details across a language switch.
   const extOpen = [...$('ovExt').querySelectorAll('details')].map(d => d.open);
+  const modalDetails = $('modal').open
+    ? [...$('modal').querySelectorAll('details')].map(d => d.open) : [];
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   document.title = 'Skills Lab · ' + t('hero_title');
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
@@ -340,7 +349,11 @@ function applyLang() {
   $('updated').textContent = t('updated',{date:D.stats.built || D.stats.generated});
   renderOverview(); renderDomains(); renderFilters(); renderCatalog(); renderBench(); renderGuide(); renderReview();
   [...$('ovExt').querySelectorAll('details')].forEach((d, i) => { if (extOpen[i]) d.open = true; });
-  if ($('modal').open && activeSkill) openSkill(activeSkill);
+  if ($('modal').open && activeSkill) {
+    openSkill(activeSkill);
+    // R3-follow-up: details inside the modal survive the re-render too.
+    [...$('modal').querySelectorAll('details')].forEach((d, i) => { if (modalDetails[i]) d.open = true; });
+  }
 }
 document.addEventListener('click', e => {
   const btn = e.target.closest('button');
@@ -369,6 +382,9 @@ document.addEventListener('click', e => {
   }
 });
 $('modal').addEventListener('close', () => {
+  // R4: a stale close event from a superseded dialog session must not wipe
+  // the state of the modal that is open now (applyHashState closes, reopens).
+  if ($('modal').open) return;
   document.body.style.overflow = ''; activeSkill = null;
   // N4: a native dialog restores focus only while the trigger element is still
   // connected; catalog re-renders can remove it, so fall back to q / main.
@@ -393,22 +409,30 @@ $('q').addEventListener('compositionend', () => { composing = false; clearTimeou
 $('q').addEventListener('input', () => {
   sugRows = []; sugActive = -1;
   $('q').removeAttribute('aria-activedescendant');
+  // R5: never schedule a search while an IME composition is running.
+  if (composing) return;
   clearTimeout(debounceId); debounceId = setTimeout(renderCatalog,120);
 });
 $('q').addEventListener('keydown', e => {
-  if ($('suggest').hidden || e.isComposing) return;
+  if (e.isComposing) return;
+  if (e.key === 'Enter') {
+    // R5: Enter never depends on the dropdown being visible — with no
+    // highlighted candidate it flushes the pending search instead.
+    e.preventDefault();
+    clearTimeout(debounceId);
+    if (!$('suggest').hidden && sugActive >= 0 && sugRows[sugActive]) chooseSuggest(sugActive);
+    else renderCatalog();
+    return;
+  }
+  if ($('suggest').hidden) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     moveSuggest(e.key === 'ArrowDown' ? 1 : -1);
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    clearTimeout(debounceId);
-    // N4: only an explicitly highlighted candidate opens a skill; otherwise
-    // flush the pending search so Enter can never open a stale row.
-    if (sugActive >= 0 && sugRows[sugActive]) chooseSuggest(sugActive);
-    else renderCatalog();
   } else if (e.key === 'Escape') {
+    // R5: dismissing also cancels the pending render, so the dropdown
+    // cannot re-open behind the user's back.
     e.preventDefault(); e.stopPropagation();
+    clearTimeout(debounceId);
     hideSuggest();
   } else if (e.key === 'Tab') {
     hideSuggest();
@@ -444,17 +468,22 @@ document.addEventListener('keydown', e => {
 });
 // --- shareable state: #tab?q=…&dom=…&cat=…&tag=…&skill=… -------------------
 function catalogQS() {
-  if (activeTab !== 'catalog') return '';
   const p = new URLSearchParams();
-  const q = $('q').value;
-  if (q) p.set('q', q);
-  if ($('fdom').value) p.set('dom', $('fdom').value);
-  if ($('fcat').value) p.set('cat', $('fcat').value);
-  if (activeTag) p.set('tag', activeTag);
+  if (activeTab === 'catalog') {
+    const q = $('q').value;
+    if (q) p.set('q', q);
+    if ($('fdom').value) p.set('dom', $('fdom').value);
+    if ($('fcat').value) p.set('cat', $('fcat').value);
+    if (activeTag) p.set('tag', activeTag);
+  }
+  // R4: an open skill is shareable from any tab, not just the catalog.
   if (activeSkill && $('modal').open) p.set('skill', activeSkill);
   return p.toString();
 }
 function writeHash() {
+  // R4: during boot, applyLang's renders must not clobber an incoming deep
+  // link before applyHashState gets to read it.
+  if (booting) return;
   const qs = catalogQS();
   try { history.replaceState(null, '', '#' + activeTab + (qs ? '?' + qs : '')); } catch {}
 }
@@ -473,11 +502,13 @@ function applyHashState() {
     const tag = params.get('tag') || '';
     activeTag = tag && D.skills.some(s => s.tags.includes(tag)) ? tag : '';
     renderCatalog();
-    const skill = params.get('skill') || '';
-    if (skill && skillByName.has(skill)) openSkill(skill);
   }
+  // R4: skill deep links are restored from any tab.
+  const skill = params.get('skill') || '';
+  if (skill && skillByName.has(skill)) openSkill(skill);
 }
 window.addEventListener('hashchange',applyHashState);
 window.addEventListener('popstate',applyHashState);
 applyLang();
 applyHashState();
+booting = false;

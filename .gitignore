@@ -1,3 +1,5 @@
 __pycache__/
 /tools/_out/*
 !/tools/_out/skill_bench_*.json
+/.mirror-tmp.*
+/.publish-backup.*

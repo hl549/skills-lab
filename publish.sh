@@ -1,13 +1,29 @@
 #!/usr/bin/env bash
 # 一键发布：重建分享页 + 重建镜像 + 强制校验门禁 + 提交推送
 # 精选清单: tools/share_select.json
-# 用法: bash ~/skills_site/publish.sh
-# N2 加固：校验不过绝不发布；镜像先在临时目录构建并验证，通过后才替换；
-#         暂存后检查意外文件；commit 失败即停（不再吞错继续 push）。
+# 用法: bash ~/skills_site/publish.sh ["commit message"]
+# N2/R1 加固：校验不过绝不发布；工作区先备份，门禁失败全部恢复，
+#         不留半换状态；暂存白名单末端锚定（README.md.private 式伪装不再放行）。
 set -euo pipefail
 SITE="$HOME/skills_site"
 SKILLS="$HOME/.hermes/profiles/trade/skills"
 SCRIPTS="$SITE/tools"
+cd "$SITE"
+
+# 0. 工作区备份：任何门禁失败都恢复旧产物
+BACKUP="$(mktemp -d "$SITE/.publish-backup.XXXXXX")"
+trap 'rm -rf "$BACKUP" "${MIRROR_TMP:-}"' EXIT
+if [ -d "$SITE/skills" ]; then cp -a "$SITE/skills" "$BACKUP/skills"; fi
+if [ -f "$SITE/index.html" ]; then cp -a "$SITE/index.html" "$BACKUP/index.html"; fi
+if [ -f "$SITE/skills.json" ]; then cp -a "$SITE/skills.json" "$BACKUP/skills.json"; fi
+
+restore() {
+  rm -rf "$SITE/skills" "$SITE/index.html" "$SITE/skills.json"
+  { [ -d "$BACKUP/skills" ] && mv "$BACKUP/skills" "$SITE/skills"; } || true
+  { [ -f "$BACKUP/index.html" ] && mv "$BACKUP/index.html" "$SITE/index.html"; } || true
+  { [ -f "$BACKUP/skills.json" ] && mv "$BACKUP/skills.json" "$SITE/skills.json"; } || true
+  rm -rf "$BACKUP"
+}
 
 # 1. 重建单文件分享页 + 机器可读索引（只收录 share_select.json 里的精选技能）
 python3 "$SCRIPTS/build_share_page.py"
@@ -16,7 +32,6 @@ cp "$SCRIPTS/_out/skills_library_index.json" "$SITE/skills.json"
 
 # 2. 在临时目录重建精选镜像；符号链接与危险附件直接拒收
 MIRROR_TMP="$(mktemp -d "$SITE/.mirror-tmp.XXXXXX")"
-trap 'rm -rf "$MIRROR_TMP"' EXIT
 python3 - "$SCRIPTS/share_select.json" "$SKILLS" "$MIRROR_TMP/skills" <<'EOF'
 import json, shutil, sys
 from pathlib import Path
@@ -75,19 +90,22 @@ for f in Path(sys.argv[1]).rglob("*"):
 print(f"generalize: {n_hits} personal-path hits -> {n_files} mirrored files")
 EOF
 
-# 2c. 校验通过后原子替换旧镜像
+# 2c. 换入新镜像（旧产物已在第 0 步备份）
 rm -rf "$SITE/skills"
 mv "$MIRROR_TMP/skills" "$SITE/skills"
 rm -rf "$MIRROR_TMP"
-trap - EXIT
 
-# 3. 强制校验门禁（N2）：结构/隐私/双语键/回归样例，任何一项不过即失败
-python3 "$SCRIPTS/check_share_page.py"
+# 3. 强制校验门禁（N2/R1）：失败即恢复工作区，绝不推送
+if ! python3 "$SCRIPTS/check_share_page.py"; then
+  echo "GATE FAILED — restoring workspace; nothing published." >&2
+  restore
+  exit 1
+fi
+rm -rf "$BACKUP"
 
-# 4. 显式暂存 + 意外文件检查；commit 失败即停
-cd "$SITE"
+# 4. 显式暂存 + 意外文件检查（R1：白名单末端锚定，文件条目精确匹配）；commit 失败即停
 git add -A
-unexpected="$(git diff --cached --name-only | grep -vE '^(index\.html|skills\.json|skills/|tools/|\.github/|install\.sh|publish\.sh|README\.md|CONTRIBUTING\.md|config\.yml|llms\.txt|LICENSE|CODEx_REPORT\.md|\.gitignore)' || true)"
+unexpected="$(git diff --cached --name-only | grep -vE '^(index\.html|skills\.json|install\.sh|publish\.sh|README\.md|CONTRIBUTING\.md|config\.yml|llms\.txt|LICENSE|CODEx_REPORT\.md|\.gitignore|skills/.*|tools/.*|\.github/.*)$' || true)"
 if [ -n "$unexpected" ]; then
   echo "ABORT: unexpected files staged for commit:" >&2
   printf '%s\n' "$unexpected" >&2

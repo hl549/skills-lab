@@ -44,11 +44,51 @@ def sections(body):
     return {key: "\n".join(lines).strip() for key, lines in collected.items()}
 
 
-def visible_text(content):
-    """What GitHub would actually render: closed comments removed, and any
-    unterminated `<!--` hides the rest of the content (N7 regression)."""
-    stripped = re.sub(r"<!--.*?-->", "", content, flags=re.S)
-    return re.sub(r"<!--.*$", "", stripped, flags=re.S)
+def strip_hidden(content):
+    """What GitHub would actually render (N7/R3 regression).
+
+    Closed `<!-- ... -->` spans vanish, including across lines; an
+    unterminated `<!--` hides the rest of the document. Comment markers
+    inside fenced code blocks are literal text and never trigger hiding.
+    """
+    out = []
+    fence = ""
+    in_comment = False
+    for line in content.splitlines(keepends=True):
+        if in_comment:
+            end = line.find("-->")
+            if end < 0:
+                continue
+            in_comment = False
+            line = line[end + 3:]
+            if not line:
+                continue
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                fence = ""
+            out.append(line)
+            continue
+        if marker:
+            fence = marker[1]
+            out.append(line)
+            continue
+        pos = 0
+        buf = []
+        while True:
+            start = line.find("<!--", pos)
+            if start < 0:
+                buf.append(line[pos:])
+                break
+            buf.append(line[pos:start])
+            end = line.find("-->", start + 4)
+            if end >= 0:
+                pos = end + 3
+            else:
+                in_comment = True
+                break
+        out.append("".join(buf))
+    return "".join(out)
 
 
 def validate(text):
@@ -58,9 +98,9 @@ def validate(text):
         errors.append("Use a lowercase name, e.g. paper-evidence-ledger / 名称须使用小写字母、数字与单连字符")
     if not 12 <= len(meta.get("description", "").strip()) <= 400:
         errors.append("description needs 12–400 characters / 描述须为 12–400 个字符")
-    parts = sections(body)
+    parts = sections(strip_hidden(body))
     for heading, content in parts.items():
-        if not content or not re.search(r"\w", visible_text(content)):
+        if not content or not re.search(r"\w", content):
             errors.append("Missing or empty section / 缺少章节或正文: " + heading)
     if errors:
         raise ValueError("\n".join(errors))

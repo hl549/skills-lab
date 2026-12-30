@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -62,11 +63,14 @@ def check_public_text(text):
 
 
 def walk_strings(obj):
-    """Yield every string inside nested JSON structures (P0: catch \\u-escaped leaks)."""
+    """Yield every string inside nested JSON structures (P0: catch \\u-escaped
+    leaks). R1: dict keys are yielded too — a secret hidden in a key is a leak."""
     if isinstance(obj, str):
         yield obj
     elif isinstance(obj, dict):
-        for value in obj.values():
+        for key, value in obj.items():
+            if isinstance(key, str):
+                yield key
             yield from walk_strings(value)
     elif isinstance(obj, list):
         for value in obj:
@@ -207,9 +211,11 @@ def check_artifacts():
     for group in ("fluids", "math", "research", "kg", "eco"):
         dyn.add("ext_group_" + group)
     assert dyn <= en.keys(), "dynamic keys missing: " + ", ".join(sorted(dyn - en.keys()))
-    # N8: every catalog category needs bilingual labels
+    # N8: every catalog category needs bilingual labels (P2: both values non-empty)
     assert {s["category"] for s in data["skills"]} <= set(data.get("categoryLabels", {})), \
         "missing category labels"
+    for cat, label in data.get("categoryLabels", {}).items():
+        assert label.get("zh") and label.get("en"), "category label missing a translation: " + cat
     used = page.keys | set(re.findall(r"\b(?:t|tx)\('([\w.]+)'\s*[,)]", page.scripts["app"]))
     assert used <= en.keys(), used - en.keys()
     for key in en:
@@ -218,6 +224,13 @@ def check_artifacts():
     assert {"list_command", "command_template", "manual"} <= index["install"].keys()
     assert len(index["external"]) == len(seed["external"])
     assert {e["name"]: e["repo"] for e in index["external"]} == {x["name"]: x["repo"] for x in seed["external"]}
+    # N5/R1: external URLs are https-only; project names must not collide with
+    # curated slugs after normalization (runtime dedup guard for search).
+    for entry in index["external"]:
+        assert entry["repo"].startswith("https://github.com/"), entry["name"] + ": non-https repo URL"
+    normalize = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+    assert {normalize(e["name"]) for e in index["external"]}.isdisjoint(
+        {normalize(n) for n in seed["selected"]}), "external project name collides with a curated slug"
     fields = {"name", "category", "domain", "description", "tags", "triggers", "related", "last_updated", "blob_url", "raw_url"}
     external_names = {n["name"] for project in seed["external"] for n in project["skills"]}
     assert external_names.isdisjoint(seed["selected"])
@@ -240,10 +253,84 @@ def check_artifacts():
         mirror = ROOT / "skills" / s["rel_path"]
         assert mirror.exists() and mirror.read_text(encoding="utf-8") == s["raw_md"], \
             s["rel_path"] + ": mirror text drift"
+        # R8: every resolved attachment link must point at a real mirrored file
+        for link in re.finditer(r'href="https://github\.com/hl549/skills-lab/blob/main/skills/([^"]+)"',
+                                s["body_html"]):
+            target = urllib.parse.unquote(link.group(1))
+            if re.search(r"/(?:references|scripts|templates|assets)/", "/" + target):
+                assert (ROOT / "skills" / target).exists(), s["name"] + ": dead attachment link: " + target
+    # R1: mirror attachments ride along to Pages — scan their text for secrets too
+    text_exts = {".md", ".py", ".json", ".txt", ".yaml", ".yml", ".sh", ".mjs", ".js", ".html", ".csv"}
+    scanned = 0
+    for mirror_file in sorted((ROOT / "skills").rglob("*")):
+        if mirror_file.is_file() and mirror_file.suffix.lower() in text_exts:
+            content = mirror_file.read_text(encoding="utf-8", errors="replace")
+            assert str(Path.home()) not in content, \
+                "personal home path in mirror attachment: " + str(mirror_file)
+            check_public_text(content)
+            scanned += 1
+    print(f"Attachment privacy scan: {scanned} mirrored text files clean.")
     assert shutil.which("node"), "node is required for the JS syntax check"
     subprocess.run(["node", "--check", "-"], input=page.scripts["app"], text=True, check=True)
     print(f"Artifacts match. {len(index['skills'])} curated skills, {len(bench)} benchmark cases, "
           f"{len(en)} bilingual keys. Privacy/body/mirror/digest checks passed.")
+
+
+def check_search_regressions():
+    """R6/F1/F7: relaxed-search quality matrix against the real payload, run
+    in a node vm (no network, no writes)."""
+    harness = r"""
+const fs = require('fs');
+const vm = require('vm');
+const html = fs.readFileSync('index.html', 'utf8');
+const D = JSON.parse(html.match(/<script id="data"[^>]*>([\s\S]*?)<\/script>/)[1]);
+const src = fs.readFileSync('tools/page/search.js', 'utf8');
+const ctx = { console, D };
+vm.createContext(ctx);
+console.log(JSON.stringify(vm.runInContext(src + `
+;(function () {
+  const index = D.skills.map(skill => ({ skill, fields: searchFields(skill, D) }));
+  const ext = buildExtIndex(D.external, D);
+  const run = q => searchSkills(index, q, '', '', '').map(r => r.skill.name);
+  const partial = q => { searchSkills(index, q, '', '', ''); return lastSearchPartial; };
+  return {
+    helpMe: run('help me read a paper'),
+    partialHelp: partial('help me read a paper'),
+    paperXyz: run('paper xyz123'),
+    lit: run('lit'),
+    bangWo: run('帮我精读这篇论文'),
+    zhJingdu: run('我想要精读论文'),
+    partialZh: partial('我想要精读论文'),
+    kanWenxian: run('看文献综述'),
+    qingqiu: run('请求签名'),
+    typo: run('literture'),
+    openfoamExt: searchExternal(ext, 'openfoam').map(r => r.x.name),
+    junkExt: searchExternal(ext, 'xyzzy-nothing-here').length
+  };
+})()`, ctx)));
+"""
+    result = subprocess.run(["node", "-"], input=harness, capture_output=True, text=True, cwd=str(ROOT))
+    assert result.returncode == 0, "search harness failed: " + result.stderr[-400:]
+    r = json.loads(result.stdout)
+    # R6: an unknown token can no longer be silently ignored by the fallback.
+    assert r["paperXyz"] == [], "relaxed search ignored the unknown token 'xyz123'"
+    # R6: fuzzy-only matches no longer drag in unrelated skills.
+    assert "lab-equipment-procurement" not in r["helpMe"], "procurement leaked into paper-reading results"
+    assert "paper-close-reading" in r["helpMe"], "relaxed search lost its primary target"
+    assert r["partialHelp"] is True
+    # F1: CJK relaxed fallback still works and stays flagged as partial.
+    assert "paper-close-reading" in r["bangWo"] and "paper-close-reading" in r["zhJingdu"]
+    assert r["partialZh"] is True
+    assert "literature-review-pipeline" in r["kanWenxian"]
+    # R6: a bare 请 is no longer stripped from real words; junk stays empty.
+    assert r["qingqiu"] == []
+    # Typo tolerance for single-token queries survives the stricter coverage.
+    assert r["typo"], "single-token typo tolerance was lost"
+    # F7: short-token precision is preserved.
+    assert r["lit"] and "lab-equipment-procurement" not in r["lit"]
+    # F4: external search still finds entries; junk external queries stay empty.
+    assert len(r["openfoamExt"]) == 3 and r["junkExt"] == 0
+    print("Search regressions: relaxed fallback, prefix stripping, short tokens, externals all behave.")
 
 
 def check_draft(directory):
@@ -261,16 +348,28 @@ def check_draft(directory):
     bilingual = example.replace("## When to use", "## 触发条件").replace("## Steps", "## 操作步骤").replace(
         "## Pitfalls", "## 常见易错点").replace("## Verification", "## 验证")
     assert run(bilingual.replace("description: ", "description: >-\n  ")).returncode == 0
+    m = re.match(r"^---\n.*?\n---\n", example, re.S)
+    head, body = example[:m.end()], example[m.end():]
     invalid = [example.removeprefix("---\n"), example.replace("name:", "nickname:"),
                example.replace("paper-evidence-ledger", "Bad_Name"), example.replace("description:", "purpose:"),
                re.sub(r"^description:.*$", "description: tiny", example, flags=re.M),
                example.replace("## Steps", "```md\n## Steps").replace("## Pitfalls", "```\n## Pitfalls"),
                example.split("## Verification")[0] + "## Verification\n<!-- add content -->",
-               example.replace("## Steps", "## Steps\n<!-- unterminated comment", 1)]
+               example.replace("## Steps", "## Steps\n<!-- unterminated comment", 1),
+               # R3/N7: whole-body and nested comment wraps must not pass just
+               # because sections() loses the opening marker before heading one.
+               head + "<!--\n" + body + "-->\n",
+               head + "<!--\n" + body,
+               head + "<!--\n<!-- " + body + " -->\n-->\n"]
     for draft in invalid:
         result = run(draft)
         assert result.returncode and result.stderr and not result.stdout, "Invalid draft accepted"
-    print("Submission helper accepted plain and folded bilingual drafts and rejected eight invalid drafts.")
+    # R3: a comment inside a fenced code block is literal text — the draft stays valid.
+    fenced = example.replace("## Steps", "## Steps\n\n```md\n<!-- not a comment here -->\n```", 1)
+    assert run(fenced, "--domain", "lit", "--dependencies", "PDF",
+                "--license", "CC BY 4.0, example author").returncode == 0
+    print("Submission helper accepted plain, folded and fenced-comment drafts "
+          "and rejected eleven invalid drafts.")
 
 
 if __name__ == "__main__":
@@ -279,5 +378,6 @@ if __name__ == "__main__":
         raise SystemExit("check_share_page must not run under python -O (asserts stripped)")
     check_artifacts()
     check_builder_regressions()
+    check_search_regressions()
     with tempfile.TemporaryDirectory(dir=ROOT, prefix=".skills-lab-check-") as directory:
         check_draft(Path(directory))

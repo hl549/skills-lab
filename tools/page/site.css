@@ -1,6 +1,6 @@
 :root {
   color-scheme:light dark;
-  --paper:#fafafa; --surface:#fff; --ink:#242424; --muted:#626262; --line:#d2d2d2; --ctrl:#969696; --green:#1c503e;
+  --paper:#fafafa; --surface:#fff; --ink:#242424; --muted:#626262; --line:#d2d2d2; --ctrl:#919191; --green:#1c503e;
   --small:.875rem; --body:1rem; --lead:1.25rem; --section:1.625rem; --title:clamp(2rem,4vw,3rem); --mast:5rem;
   --sans:Inter,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
   --serif:"STIX Two Text",Georgia,"Songti SC","Noto Serif CJK SC",serif;
@@ -129,7 +129,7 @@ footer {justify-content:space-between;padding:1rem 0 2rem;border-top:1px solid v
 .sug-row:hover,.sug-row[aria-selected="true"] {background:var(--paper)}
 .sug-row[aria-selected="true"] {box-shadow:inset 3px 0 0 var(--green)}
 /* touch targets, noscript fallback, catalog external results */
-.nav button,.language button {min-height:2.4rem;display:inline-flex;align-items:center}
+.nav button,.language button {min-height:2.5rem;display:inline-flex;align-items:center}
 .language button {padding-inline:.5rem}
 .tag {padding:.3rem 0}
 .noscript-box {width:min(70rem,92%);margin:1rem auto 0;background:var(--surface);border:1px solid var(--ctrl);border-radius:.6rem;padding:1rem 1.25rem}

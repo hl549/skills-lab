@@ -57,7 +57,9 @@ function matchField(field, token) {
   }
   if (/^[a-z]{4,}$/.test(token)) {
     const hit = field.words.find(({word}) => oneEdit(word, token));
-    if (hit) return {field, score:field.weight, start:hit.start, end:hit.start + hit.word.length};
+    // R6: fuzzy matches are flagged so the relaxed stage can keep them out
+    // of coverage while still scoring them.
+    if (hit) return {field, score:field.weight, start:hit.start, end:hit.start + hit.word.length, fuzzy:true};
   }
   if (/^[\p{Script=Han}]{4,32}$/u.test(token)) {
     // Han writing has no word separators. Compare short windows within each phrase.
@@ -76,7 +78,9 @@ function matchField(field, token) {
 }
 
 // --- F1 stage-2 relaxed fallback helpers ---------------------------------
-const TASK_PREFIXES_ZH = ['请帮我看看','请帮我','帮我看看','帮我','我想','我想要','希望','麻烦','请问','能不能','可以','请','帮忙'];
+// R6: longest prefix first ('我想要' must win over '我想'); a bare '请' is
+// dropped — stripping it mangled real words like 请求签名.
+const TASK_PREFIXES_ZH = ['请帮我看看','请帮我','帮我看看','帮我','我想要','我想','希望','麻烦','请问','能不能','可以','帮忙'].sort((a, b) => b.length - a.length);
 const STOP_EN = new Set(['help','me','please','want','need','to','a','an','the','my','our','your','some','how','what','which','do','does','did','can','could','would','should','for','with','and','or','of','in','on','at','by','is','are','was','were','it','its','this','that','these','those','i','im','use','using','one','about','from','then','than','just','very','really']);
 let lastSearchPartial = false;
 
@@ -88,7 +92,9 @@ function relaxedQuery(phrase) {
   return q.trim();
 }
 // Character-bigram overlap between a CJK query token and a field's text.
-// Only used in the relaxed stage; requires >= 4 Han characters and >= 50% overlap.
+// Only used in the relaxed stage; requires >= 4 Han characters and either
+// >= 2 overlapping bigrams or >= 50% overlap (R6: long queries keep their
+// two most specific bigrams even when the rest is incidental).
 function bigramCoverage(field, token) {
   if (token.length < 4 || !isHan(token)) return null;
   const grams = [];
@@ -99,7 +105,7 @@ function bigramCoverage(field, token) {
     if (pos >= 0) { found++; if (firstPos < 0 || pos < firstPos) firstPos = pos; }
   }
   const coverage = found / grams.length;
-  if (coverage < 0.5) return null;
+  if (found < 2 && coverage < 0.5) return null;
   return {field, score:coverage * field.weight * 0.9, start:firstPos, end:firstPos + 2};
 }
 
@@ -148,8 +154,13 @@ function searchSkills(index, query, domain, category, tag) {
       }
       if (best) hits.push(best);
     }
-    const coverage = hits.length / relaxedTokens.length;
-    if (hits.length && coverage >= 0.5) {
+    // R6: coverage counts strict matches only (Latin oneEdit fuzziness is
+    // excluded; the CJK bigram fallback counts), and must exceed one half,
+    // so an unknown token can no longer be silently ignored. Single-token
+    // queries keep their typo tolerance.
+    const strict = hits.filter(h => !h.fuzzy).length;
+    const coverage = strict / relaxedTokens.length;
+    if (hits.length && (coverage > 0.5 || (relaxedTokens.length === 1 && hits.length > 0))) {
       const score = hits.reduce((sum, h) => sum + h.score, 0) * coverage
                   + (rp === skill.name ? 100 : 0)
                   + (hits.length === relaxedTokens.length ? 50 : 0);

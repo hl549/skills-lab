@@ -114,6 +114,14 @@ def detect_tags(name, desc, body):
 def esc(s):
     return H.escape(str(s), quote=False)
 
+def _pct(seg):
+    """R8: percent-encode non-ASCII path segments (CJK etc.) so resolved
+    attachment URLs stay valid; the whitelist already excludes spaces,
+    '%' and parentheses, so ASCII passes through byte-identical."""
+    return "".join(ch if ord(ch) < 128
+                   else "".join(f"%{b:02X}" for b in ch.encode("utf-8"))
+                   for ch in seg)
+
 def _inline(s, base=None):
     """Inline markdown on already-HTML-escaped text.
 
@@ -149,7 +157,8 @@ def _inline(s, base=None):
         if base and re.fullmatch(r"[\w./-]+", url) and ".." not in url.split("/"):
             # '..' is rejected above, so a manual join is safe — and unlike
             # posixpath.normpath it preserves the '//' of 'https://'.
-            parts = [p for p in url.split("/") if p not in ("", ".")]
+            # R8: percent-encode each segment (CJK etc.) for valid blob URLs.
+            parts = [_pct(p) for p in url.split("/") if p not in ("", ".")]
             resolved = base.rstrip("/") + "/" + "/".join(parts)
             if resolved.startswith(base.rstrip("/") + "/"):
                 return anchor(resolved, text)

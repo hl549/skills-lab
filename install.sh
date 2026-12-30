@@ -14,6 +14,15 @@
 # containing SKILL.md) BEFORE anything is copied; source/destination overlap and
 # symlinks are rejected; copies land on a temp path and are moved into place.
 set -euo pipefail
+# R2: clean up a half-copied temp dir on any exit path
+CURRENT_TMP=""
+OLD_KEEP=""
+cleanup_tmp() {
+  if [ -n "$CURRENT_TMP" ]; then rm -rf "$CURRENT_TMP"; fi
+  if [ -n "$OLD_KEEP" ]; then rm -rf "$OLD_KEEP"; fi
+}
+trap cleanup_tmp EXIT
+trap 'cleanup_tmp; exit 1' INT TERM
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$HERE/skills"
@@ -68,9 +77,18 @@ fi
 # --- pre-validation pass: nothing is touched before every name is verified ---
 # Candidate map: directories that actually contain a SKILL.md.
 CANDIDATES="$(find "$SRC" -mindepth 2 -maxdepth 3 -name SKILL.md -type f -exec dirname {} \; | sort)"
-if [ -d "$DEST" ]; then DEST_ROOT="$(cd "$DEST" && pwd)"; else DEST_ROOT="$DEST"; fi
+# R2: resolve the destination physically (realpath -m also walks symlinked
+# parents of not-yet-existing paths) so a symlinked --dest cannot sneak past
+# the overlap guard below.
+if command -v realpath >/dev/null 2>&1; then
+  DEST_ROOT="$(realpath -m "$DEST")" || DEST_ROOT="$DEST"
+elif [ -d "$DEST" ]; then
+  DEST_ROOT="$(cd "$DEST" && pwd -P)"
+else
+  DEST_ROOT="$DEST"
+fi
 
-RESOLVED=()
+R_NAMES=(); R_HITS=(); R_TARGETS=(); R_RELS=()
 errors=0
 skip=0
 for name in "${NAMES[@]}"; do
@@ -90,13 +108,14 @@ for name in "${NAMES[@]}"; do
   fi
   if [ "$count" -ne 1 ]; then continue; fi
   hit="$hits"
-  if [ -L "$hit" ]; then
-    echo "[ERROR] $hit is a symlink — refusing" >&2
+  # R2: a skill dir that is — or contains — a symlink could redirect the copy
+  if [ -L "$hit" ] || [ -n "$(find "$hit" -type l -print -quit 2>/dev/null)" ]; then
+    echo "[ERROR] $hit is (or contains) a symlink — refusing" >&2
     errors=$((errors+1)); continue
   fi
   rel="${hit#"$SRC"/}"
   target="$DEST_ROOT/$rel"
-  real_hit="$(cd "$(dirname "$hit")" && pwd)/$(basename "$hit")"
+  real_hit="$(cd "$(dirname "$hit")" && pwd -P)/$(basename "$hit")"
   # overlap guard: never let the destination eat the source (or vice versa)
   case "$target" in
     "$real_hit"|"$real_hit"/*)
@@ -108,7 +127,7 @@ for name in "${NAMES[@]}"; do
       echo "[ERROR] source is inside destination: $real_hit" >&2
       errors=$((errors+1)); continue ;;
   esac
-  RESOLVED+=("$name|$hit|$target|$rel")
+  R_NAMES+=("$name"); R_HITS+=("$hit"); R_TARGETS+=("$target"); R_RELS+=("$rel")
 done
 
 if [ "${errors:-0}" -gt 0 ]; then
@@ -117,23 +136,42 @@ if [ "${errors:-0}" -gt 0 ]; then
 fi
 
 mkdir -p "$DEST"
-for entry in ${RESOLVED[@]+"${RESOLVED[@]}"}; do
-  IFS='|' read -r name hit target rel <<<"$entry"
+if [ "${#R_NAMES[@]}" -gt 0 ]; then
+for idx in "${!R_NAMES[@]}"; do
+  name="${R_NAMES[$idx]}"; hit="${R_HITS[$idx]}"; target="${R_TARGETS[$idx]}"; rel="${R_RELS[$idx]}"
+  if [ -L "$target" ]; then
+    echo "[ERROR] destination is a symlink: $target" >&2
+    exit 1
+  fi
   cat_dir="$(dirname "$target")"
   mkdir -p "$cat_dir"
   if [ -L "$cat_dir" ]; then
     echo "[ERROR] category directory is a symlink: $cat_dir" >&2
     exit 1
   fi
-  tmp="${target}.tmp-$$"
-  rm -rf "$tmp"
-  cp -a "$hit" "$tmp"
+  CURRENT_TMP="${target}.tmp-$$"
+  rm -rf "$CURRENT_TMP"
+  cp -a "$hit" "$CURRENT_TMP"
   if [ -e "$target" ]; then
+    # R2: move the old install aside first — a failed swap can restore it
     echo "[OVERWRITE] $target exists — replacing"
-    rm -rf "$target"
+    OLD_KEEP="${target}.old-$$"
+    rm -rf "$OLD_KEEP"
+    mv "$target" "$OLD_KEEP"
+    if ! mv "$CURRENT_TMP" "$target"; then
+      mv "$OLD_KEEP" "$target"
+      OLD_KEEP=""
+      echo "[ERROR] swap failed for $name — previous copy restored" >&2
+      exit 1
+    fi
+    rm -rf "$OLD_KEEP"
+    OLD_KEEP=""
+  else
+    mv "$CURRENT_TMP" "$target"
   fi
-  mv "$tmp" "$target"
+  CURRENT_TMP=""
   echo "[OK] $name -> $target"
 done
-echo "Done: ${#RESOLVED[@]} installed, $skip skipped."
+fi
+echo "Done: ${#R_NAMES[@]} installed, $skip skipped."
 echo "Hermes picks up new skills on the next session (or after restart)."
